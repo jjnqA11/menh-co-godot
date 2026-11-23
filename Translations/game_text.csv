@@ -1,0 +1,67 @@
+keys,vi,en
+SETTINGS_TITLE,Cài đặt,Settings
+LANGUAGE_LABEL,Ngôn ngữ,Language
+MUSIC_LABEL,Nhạc nền,Background Music
+SFX_LABEL,Hiệu ứng âm thanh,Sound Effects
+BACK_BUTTON,Quay lại,Back
+PLAY_BUTTON,Bắt đầu,Play
+PAUSE_BUTTON,Tạm dừng,Pause
+WHITE_TURN,Lượt Trắng,White's turn
+BLACK_TURN,Lượt Đen,Black's turn
+YOU_WIN,Bạn đã thắng!,You win!
+YOU_LOSE,Bạn đã thua!,You lose!
+AUDIO_TITLE,ÂM THANH,AUDIO
+MUSIC_LABEL,nhạc nền,Background Music
+SFX_LABEL,hiệu ứng âm thanh,Sound Effects
+SAVE_BUTTON,LƯU,SAVE
+SAVE_BUTTON_STATE,ĐÃ LƯU,SAVED
+BACK_BUTTON,← Quay lại,← Back
+MENU_PVE,NGƯỜI vs MÁY,PLAYER vs BOT
+MENU_PVP,NGƯỜI vs NGƯỜI,PLAYER vs PLAYER
+MENU_TUTORIAL,HƯỚNG DẪN,HOW TO PLAY
+MENU_SETTINGS,CÀI ĐẶT,SETTINGS
+MENU_EXIT,THOÁT,EXIT
+MENU_TITLE_DIFFICULTY,CHỌN ĐỘ KHÓ,SELECT DIFFICULTY
+EASY_BUTTON,DỄ,EASY
+MEDIUM_BUTTON,TRUNG BÌNH,MEDIUM
+HARD_BUTTON,KHÓ,HARD
+NEXT_BUTTON,TIẾP,NEXT→
+
+RESUME_BUTTON,TIẾP TỤC,RESUME
+RESTART_BUTTON,CHƠI LẠI,PLAY AGAIN
+RETURN_TO_MENU,VỀ MENU,MAIN MENU
+RESTART_CONFIRM,BẠN MUỐN CHƠI LẠI?,ARE YOU SURE?
+CANCEL_RESTART,HỦY,CANCEL
+CONFIRM_MENU_LABEL,VỀ MENU?,BACK TO MENU?
+CANCEL_MENU,HỦY,CANCEL
+
+TUTORIAL_NEXT,"Tiếp →","Next →"
+TUTORIAL_PREV,"← Trước","← Prev"
+TUTORIAL_DONE,"Xong","Done"
+TUTORIAL_TITLE_0,"GIỚI THIỆU","INTRODUCTION"
+TUTORIAL_P0_S0,"Chào mừng bạn đến với đấu trường!\nĐây không chỉ là một trận đấu cờ thông thường. Để giành chiến thắng, bạn cần kết hợp khả năng tính toán, chiến thuật và một chút may mắn.\nHãy sử dụng những điểm di chuyển được cung cấp từ đối thủ, điều khiển các quân cờ một cách khôn ngoan và tìm kiếm cơ hội để chiếm ưu thế trên bàn đấu.","Welcome to the arena!\nThis is no ordinary chess match. To claim victory, you must combine calculation, strategy, and a touch of luck.\nUse the movement points granted by your opponent, command your pieces wisely, and look for opportunities to dominate the board."
+TUTORIAL_P0_S1,"\n\nNhưng hãy cẩn thận! Mỗi quyết định đều có thể ảnh hưởng đến cục diện trận đấu. Đừng để đối thủ nắm bắt được chiến thuật của bạn!\nKhi bắt đầu, hãy cùng tìm hiểu những quy tắc cơ bản của trò chơi nhé!","\n\nBe careful! Every decision can shift the tide of battle. Don't let your opponent read your strategy!\nBefore you begin, let's learn the basic rules of the game!"
+TUTORIAL_TITLE_1,"THỜI GIAN LƯỢT","TURN DURATION"
+TUTORIAL_P1_S0,"Mỗi lượt chơi kéo dài 40 giây.\nMột lượt chơi được chia thành hai giai đoạn:\n1. Giai đoạn di chuyển – 30 giây\nĐây là thời gian để bạn sử dụng số điểm nhận được từ đối thủ nhằm di chuyển các quân cờ trên bàn đấu.","Each turn lasts 40 seconds!\nA turn is divided into two phases:\n1. Movement Phase – 30 seconds\nUse this time to spend the movement points received from your opponent to move your pieces across the board."
+TUTORIAL_P1_S1,"\n2. Giai đoạn tung xúc xắc – 10 giây\nKết quả xúc xắc sẽ quyết định số điểm mà đối thủ nhận được trong lượt tiếp theo.\nHãy nhớ: Khi bạn di chuyển, đối thủ nhận điểm. Khi bạn tung xúc xắc, bạn cấp điểm cho đối thủ!","\n2. Roll Phase – 10 seconds\nThe dice result determines how many movement points your opponent receives on their next turn.\nRemember: When you move, your opponent earns points. When you roll, you grant points to your opponent!"
+TUTORIAL_TITLE_2,"ĐIỂM DI CHUYỂN","MOVEMENT POINTS"
+TUTORIAL_P2_S0,"Xúc xắc quyết định số điểm di chuyển.\nKhi đối thủ tung xúc xắc, bạn sẽ nhận được số điểm tương ứng với kết quả mà họ đạt được. Số điểm này chính là số ô di chuyển bạn có thể dùng.\nVí dụ: Đối thủ tung được 5 điểm, bạn có 5 điểm di chuyển trong lượt.","The dice determines your movement points!\nWhen your opponent rolls the dice, you receive movement points equal to their roll. Each point lets you move a piece by 1 tile.\nExample: If your opponent rolls a 5, you get 5 movement points for your turn."
+TUTORIAL_TITLE_3,"QUÂN CỜ (PHẦN 1)","CHESS PIECES (PART 1)"
+TUTORIAL_P3_S0,"Mỗi quân cờ sở hữu cách di chuyển riêng.\nNắm rõ khả năng của từng quân cờ là chìa khóa để xây dựng chiến thuật và chiếm ưu thế trên bàn đấu.","Each piece has its own unique movement style!\nMastering each piece's abilities is the key to building strategies and gaining the upper hand."
+TUTORIAL_P3_S1,"\n\nTỐT (PAWN)\nDi chuyển: Tiến thẳng 1 ô.\nĂn quân: Di chuyển chéo 1 ô để ăn quân đối phương.","\n\nPAWN\nMove: Advances straight forward 1 tile.\nCapture: Moves 1 tile diagonally forward to capture an enemy piece."
+TUTORIAL_P3_S2,"\n\nXE (ROOK)\nDi chuyển: Theo hàng ngang hoặc hàng dọc.\nĂn quân: Theo hàng ngang hoặc hàng dọc.","\n\nROOK\nMove: Horizontally or vertically.\nCapture: Horizontally or vertically."
+TUTORIAL_TITLE_4,"QUÂN CỜ (PHẦN 2)","CHESS PIECES (PART 2)"
+TUTORIAL_P4_S0,"TƯỢNG (BISHOP)\nDi chuyển: Theo đường chéo sang trái hoặc sang phải.\nĂn quân: Theo đường chéo sang trái hoặc sang phải.","BISHOP\nMove: Diagonally to the left or right.\nCapture: Diagonally to the left or right."
+TUTORIAL_P4_S1,"\n\nHẬU (QUEEN)\nDi chuyển: Theo hàng ngang, hàng dọc hoặc đường chéo.\nĂn quân: Có thể ăn quân theo tất cả các hướng trên.","\n\nQUEEN\nMove: Horizontally, vertically, or diagonally.\nCapture: Can capture enemy pieces in any of those directions."
+TUTORIAL_P4_S2,"\n\nVUA (KING)\nDi chuyển: Yêu cầu sử dụng 2 quân cờ bất kỳ trước khi được phép di chuyển Vua.\nĂn quân: Khi ăn quân đối phương, Vua được phép thay đổi hướng di chuyển.","\n\nKING\nMove: Requires moving 2 other pieces first before the King is unlocked to move.\nCapture: When capturing an enemy piece, the King is allowed to change movement direction."
+TUTORIAL_TITLE_5,"KHÓA HƯỚNG DI CHUYỂN","DIRECTION LOCK"
+TUTORIAL_P5_S0,"Đã chọn hướng, phải giữ nguyên hướng.\nTrong mỗi lượt chơi, khi bạn di chuyển bằng một quân cờ, hướng di chuyển của quân đó sẽ bị khóa cho đến hết lượt.","Once you pick a direction, you must stick to it!\nDuring each turn, once you move a piece, its movement direction becomes locked until the turn ends."
+TUTORIAL_P5_S1,"\n\nVí dụ: Bạn nhận 6 điểm và dùng Xe di chuyển sang trái 1 ô.\nSau nước đi này, Xe chỉ có thể tiếp tục đi sang trái trong phần còn lại của lượt, không thể đi lên, xuống hay sang phải cho đến lượt sau.","\n\nExample: You get 6 points and move your Rook 1 tile to the left.\nFor the rest of the turn, that Rook can only keep moving left—it cannot move up, down, or right until your next turn."
+TUTORIAL_TITLE_6,"ĐẶC QUYỀN CỦA VUA","THE KING'S PRIVILEGE"
+TUTORIAL_P6_S0,"Vua là quân cờ duy nhất có thể thay đổi hướng di chuyển khi ăn quân đối phương.\nVí dụ: Vua đang di chuyển thẳng và thực hiện ăn quân đối phương, sau đó có thể đổi sang hướng chéo.","The King is the only piece that can change direction after capturing an enemy piece.\nExample: If the King moves straight and captures an enemy, it may then switch to a diagonal direction."
+TUTORIAL_P6_S1,"\n\nHãy lựa chọn hướng di chuyển cẩn thận, bởi một khi đã xác định hướng, bạn sẽ phải tuân theo nó cho đến hết lượt!","\n\nChoose your movement direction carefully, because once locked in, you must follow it for the remainder of the turn!"
+TUTORIAL_TITLE_7,"QUY TẮC PHẠM LỖI","FOUL & TIMEOUT RULES"
+TUTORIAL_P7_S0,"Đừng để thời gian trôi qua vô ích.\nTrong giai đoạn di chuyển 30 giây, nếu không thực hiện bất kỳ nước đi nào, bạn sẽ bị tính phạm lỗi.\nCẩn thận! 3 lần phạm lỗi sẽ khiến bạn thua cuộc.","Don't let the clock run out idle!\nDuring the 30-second Movement Phase, failing to make any move results in a foul.\nWatch out! Accumulating 3 fouls will cost you the match."
+TUTORIAL_P7_S1,"\nNếu bạn thua, coi như trận đấu kết thúc","\nIf you lose, the match is immediately over."
+TUTORIAL_TITLE_8,"SẴN SÀNG","READY FOR BATTLE"
+TUTORIAL_P8_S0,"Vậy là bạn đã nắm được những quy tắc cơ bản của trò chơi.\nChiến thắng nằm ở cách bạn sử dụng từng điểm di chuyển và xây dựng chiến thuật.\nĐấu trường đã sẵn sàng. Bạn đã sẵn sàng chưa?\nCHÚC BẠN CÓ NHỮNG TRẬN ĐẤU THẬT TUYỆT VỜI!","Now you know the core rules of the game!\nVictory lies in how you spend every movement point and craft your strategy.\nThe arena awaits. Are you ready?\nWISH YOU AMAZING MATCHES!"

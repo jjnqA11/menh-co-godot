@@ -1,0 +1,1254 @@
+[gd_scene format=3 uid="uid://bwad8maleijft"]
+
+[ext_resource type="Script" uid="uid://78xb605avn30" path="res://Scripts/game.gd" id="1_gl6un"]
+[ext_resource type="PackedScene" uid="uid://dk5sin2kk45xr" path="res://Scenes/ParallaxBackground.tscn" id="2_dahhg"]
+[ext_resource type="Script" uid="uid://cu7hipcu3k4t5" path="res://Scripts/board.gd" id="2_j5yw3"]
+[ext_resource type="Shader" uid="uid://cceg5j1r4iyd3" path="res://Scenes/GameBackground.gdshader" id="3_3so38"]
+[ext_resource type="PackedScene" uid="uid://be7mettps8ssn" path="res://Scenes/Dice.tscn" id="3_j5yw3"]
+[ext_resource type="Script" uid="uid://cgubxruem3518" path="res://Scripts/timer.gd" id="4_7lihs"]
+[ext_resource type="Texture2D" uid="uid://4813trl7cwlu" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD1.png" id="4_acvyw"]
+[ext_resource type="Texture2D" uid="uid://0lvbvd1pobqm" path="res://Assets/Dice/Dice 1-6 Light (1).png" id="4_kldst"]
+[ext_resource type="Texture2D" uid="uid://bhohhiico6v52" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD2.png" id="5_a05uw"]
+[ext_resource type="Script" uid="uid://i5du2usx14qw" path="res://Scenes/background_a.gd" id="5_alh3a"]
+[ext_resource type="Script" uid="uid://px3a6uu0q1qo" path="res://Scripts/notification_layer.gd" id="5_b2bpf"]
+[ext_resource type="Script" uid="uid://dskedjsvx7rgf" path="res://Scripts/ui.gd" id="5_fgofq"]
+[ext_resource type="Texture2D" uid="uid://t0c7gka1m3rh" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD3.png" id="6_n2ugt"]
+[ext_resource type="Texture2D" uid="uid://cpin78uyogjgu" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD4.png" id="7_n24vg"]
+[ext_resource type="Script" uid="uid://cf0m21jk8bvfh" path="res://Scripts/bot.gd" id="8_2irst"]
+[ext_resource type="Script" uid="uid://cn14hubfjndpb" path="res://Scripts/UI Menu Scripts/pause_menu.gd" id="8_bf53h"]
+[ext_resource type="Texture2D" uid="uid://ci24u06dch26s" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD5.png" id="8_ym08v"]
+[ext_resource type="Texture2D" uid="uid://dq8eiytd3vfef" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD6.png" id="9_8ekww"]
+[ext_resource type="Shader" uid="uid://b8bq8c6boj2md" path="res://Shaders/blurBG.gdshader" id="9_71axn"]
+[ext_resource type="Texture2D" uid="uid://cubwjg1mdh44q" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD7.png" id="10_dwhu0"]
+[ext_resource type="FontFile" uid="uid://iyeglmdqpkge" path="res://Assets/Fonts/VVMAyuMincho-Regular.ttf" id="11_3cx6b"]
+[ext_resource type="Texture2D" uid="uid://bcsmxvoxfsoks" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD8.png" id="11_nojon"]
+[ext_resource type="Texture2D" uid="uid://ddbgeaerv1q80" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD9.png" id="12_pc5hm"]
+[ext_resource type="Script" uid="uid://dhx4llp42mpba" path="res://Scripts/UI Menu Scripts/button_effect.gd" id="12_wxwew"]
+[ext_resource type="Texture2D" uid="uid://8t5y47265rm1" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD10.png" id="13_dgxei"]
+[ext_resource type="Texture2D" uid="uid://cy0412vxidpb" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD11.png" id="14_7edvx"]
+[ext_resource type="Texture2D" uid="uid://ddgge3yqcqhcb" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD12.png" id="15_w61tf"]
+[ext_resource type="Texture2D" uid="uid://wg4wc4mwnftl" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD13.png" id="16_a8bb1"]
+[ext_resource type="Texture2D" uid="uid://lk7yadnm7wsh" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD14.png" id="17_5eiyn"]
+[ext_resource type="Texture2D" uid="uid://cnuhkwlj6x3q0" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD15.png" id="18_8eewk"]
+[ext_resource type="Texture2D" uid="uid://byjwyn6pvnk3g" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD16.png" id="19_ahn08"]
+[ext_resource type="Texture2D" uid="uid://duw6hshvy2gg3" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD17.png" id="20_455of"]
+[ext_resource type="Texture2D" uid="uid://d3l4j54ntk0ut" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD18.png" id="21_a8kki"]
+[ext_resource type="Texture2D" uid="uid://c11bbs52x6fxa" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD19.png" id="22_6avb6"]
+[ext_resource type="Texture2D" uid="uid://b1m1jqllxe1n5" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD20.png" id="23_fxoop"]
+[ext_resource type="Texture2D" uid="uid://ddg7mtbest4x7" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD21.png" id="24_3nchu"]
+[ext_resource type="Texture2D" uid="uid://cleg3reu44k6m" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD22.png" id="25_fexxs"]
+[ext_resource type="Texture2D" uid="uid://bfjnixnbomh5l" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD23.png" id="26_72s1t"]
+[ext_resource type="Texture2D" uid="uid://dgqt3hh15yauf" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD24.png" id="27_rhknm"]
+[ext_resource type="Texture2D" uid="uid://bcix055hjvj3e" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD25.png" id="28_kfbds"]
+[ext_resource type="Texture2D" uid="uid://crk0haf8h3ait" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD26.png" id="29_xp5l2"]
+[ext_resource type="Texture2D" uid="uid://bfwxarlv73aeo" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD27.png" id="30_3p6c0"]
+[ext_resource type="Texture2D" uid="uid://d2y5ee0d1oqpk" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD28.png" id="31_1kkci"]
+[ext_resource type="Texture2D" uid="uid://r1yb2ysctxst" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD29.png" id="32_dawtf"]
+[ext_resource type="Texture2D" uid="uid://devaey6km8yer" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD30.png" id="33_icxu3"]
+[ext_resource type="Texture2D" uid="uid://cpecxn57mxr1y" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD31.png" id="34_t7v0h"]
+[ext_resource type="Texture2D" uid="uid://b3ifxx7v4eplw" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD32.png" id="35_adeab"]
+[ext_resource type="Texture2D" uid="uid://djtfyv4m003tf" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD33.png" id="36_u7tyq"]
+[ext_resource type="Texture2D" uid="uid://t84op1bmp1bq" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD34.png" id="37_31hd8"]
+[ext_resource type="Texture2D" uid="uid://pj77ntliqqjt" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD35.png" id="38_wv54p"]
+[ext_resource type="Texture2D" uid="uid://cq7uimaxelyuc" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD36.png" id="39_bxgab"]
+[ext_resource type="Texture2D" uid="uid://cbxwlcbnjev7r" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD37.png" id="40_5wgas"]
+[ext_resource type="Texture2D" uid="uid://c53h7qikmr6na" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD38.png" id="41_8tnk5"]
+[ext_resource type="Texture2D" uid="uid://5g6hfy4dyuif" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD39.png" id="42_rfssg"]
+[ext_resource type="Texture2D" uid="uid://y5jjwglmwsxm" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD40.png" id="43_c008f"]
+[ext_resource type="Texture2D" uid="uid://mf40turis2r8" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD41.png" id="44_2h8s2"]
+[ext_resource type="Texture2D" uid="uid://bgmr1higj1w0n" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD42.png" id="45_gbjl2"]
+[ext_resource type="Texture2D" uid="uid://dsym6p5klu241" path="res://Assets/Images/Panorama2/rainyByWindow_FullHD43.png" id="46_7ldm1"]
+[ext_resource type="Script" uid="uid://1wvv1uwqe6qc" path="res://Scripts/captured_panel.gd" id="52_n24vg"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4q8tf"]
+atlas = ExtResource("4_acvyw")
+region = Rect2(0, 0, 1920, 1080)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_h8moh"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4q8tf")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_a05uw")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_n2ugt")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_n24vg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_ym08v")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_8ekww")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_dwhu0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_nojon")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_pc5hm")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_dgxei")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_7edvx")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_w61tf")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16_a8bb1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_5eiyn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_8eewk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("19_ahn08")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20_455of")
+}, {
+"duration": 1.0,
+"texture": ExtResource("21_a8kki")
+}, {
+"duration": 1.0,
+"texture": ExtResource("22_6avb6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("23_fxoop")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24_3nchu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("25_fexxs")
+}, {
+"duration": 1.0,
+"texture": ExtResource("26_72s1t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("27_rhknm")
+}, {
+"duration": 1.0,
+"texture": ExtResource("28_kfbds")
+}, {
+"duration": 1.0,
+"texture": ExtResource("29_xp5l2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("30_3p6c0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("31_1kkci")
+}, {
+"duration": 1.0,
+"texture": ExtResource("32_dawtf")
+}, {
+"duration": 1.0,
+"texture": ExtResource("33_icxu3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("34_t7v0h")
+}, {
+"duration": 1.0,
+"texture": ExtResource("35_adeab")
+}, {
+"duration": 1.0,
+"texture": ExtResource("36_u7tyq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("37_31hd8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("38_wv54p")
+}, {
+"duration": 1.0,
+"texture": ExtResource("39_bxgab")
+}, {
+"duration": 1.0,
+"texture": ExtResource("40_5wgas")
+}, {
+"duration": 1.0,
+"texture": ExtResource("41_8tnk5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("42_rfssg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("43_c008f")
+}, {
+"duration": 1.0,
+"texture": ExtResource("44_2h8s2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("45_gbjl2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("46_7ldm1")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 12.0
+}]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_jpyye"]
+shader = ExtResource("3_3so38")
+shader_parameter/blur = 0.5
+shader_parameter/darken = 0.25
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_w01mf"]
+bg_color = Color(0.6784314, 0.6784314, 0, 0)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.8, 0.8, 0, 1)
+shadow_color = Color(1, 1, 0, 0.24313726)
+shadow_size = 6
+
+[sub_resource type="Gradient" id="Gradient_7lihs"]
+offsets = PackedFloat32Array(0, 0.25, 0.625, 1)
+colors = PackedColorArray(0.90588236, 0.29803923, 0.23529412, 1, 0.94509804, 0.8509804, 0.05882353, 1, 0.19607843, 0.76862746, 0.25490198, 1, 0.18039216, 0.8, 0.44313726, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_71axn"]
+gradient = SubResource("Gradient_7lihs")
+width = 300
+height = 23
+
+[sub_resource type="Gradient" id="Gradient_acvyw"]
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_jpyye"]
+gradient = SubResource("Gradient_acvyw")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="Gradient_wxwew"]
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_alh3a"]
+gradient = SubResource("Gradient_wxwew")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="Gradient_alh3a"]
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_4q8tf"]
+gradient = SubResource("Gradient_alh3a")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_w01mf"]
+shader = ExtResource("9_71axn")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h8moh"]
+content_margin_left = 25.0
+content_margin_top = 25.0
+content_margin_right = 25.0
+content_margin_bottom = 25.0
+bg_color = Color(3.3210217e-06, 0.7253713, 0.24103516, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.44997227, 1, 0.1407777, 1)
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 15
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_71axn"]
+content_margin_left = 25.0
+content_margin_top = 25.0
+content_margin_right = 25.0
+content_margin_bottom = 25.0
+bg_color = Color(1, 0.3575964, 0.0922207, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(1, 0.80171764, 0.7508567, 1)
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 15
+
+[sub_resource type="Animation" id="Animation_71axn"]
+resource_name = "GameOverAppear"
+length = 0.4
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("GameOverContent:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.4),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("GameOverContent:scale")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.4),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(0.85, 0.85), Vector2(1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Overlay:modulate")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.4),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_dahhg"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("GameOverContent:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("GameOverContent:scale")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0.85, 0.85)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Overlay:modulate")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_3so38"]
+_data = {
+&"GameOverAppear": SubResource("Animation_71axn"),
+&"RESET": SubResource("Animation_dahhg")
+}
+
+[node name="Game" type="Node2D" unique_id=1211636044]
+script = ExtResource("1_gl6un")
+
+[node name="Background" type="CanvasLayer" parent="." unique_id=1499851200]
+layer = -1
+
+[node name="MainBackground" parent="Background" unique_id=2141826825 instance=ExtResource("2_dahhg")]
+
+[node name="BackgroundA" type="AnimatedSprite2D" parent="Background" unique_id=1599729675]
+sprite_frames = SubResource("SpriteFrames_h8moh")
+frame_progress = 0.24180895
+script = ExtResource("5_alh3a")
+
+[node name="ColorRect" type="ColorRect" parent="Background" unique_id=2120975663]
+material = SubResource("ShaderMaterial_jpyye")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Board" type="Node2D" parent="." unique_id=424315500]
+position = Vector2(50, 90)
+script = ExtResource("2_j5yw3")
+
+[node name="HighlightCell" type="Panel" parent="Board" unique_id=1996008996]
+visible = false
+offset_right = 60.0
+offset_bottom = 60.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_w01mf")
+
+[node name="Dice" parent="." unique_id=1742857914 instance=ExtResource("3_j5yw3")]
+
+[node name="Timer" type="Timer" parent="." unique_id=804015848]
+one_shot = true
+script = ExtResource("4_7lihs")
+
+[node name="UI" type="Control" parent="." unique_id=1102523732]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 1152.0
+offset_bottom = 648.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_fgofq")
+
+[node name="CapturedPanel" type="VBoxContainer" parent="UI" unique_id=1228347535]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -352.0
+offset_top = 20.0
+offset_right = -92.0
+offset_bottom = 160.0
+grow_horizontal = 0
+offset_transform_enabled = true
+mouse_filter = 2
+script = ExtResource("52_n24vg")
+
+[node name="ModeLabel" type="Label" parent="UI" unique_id=2074071549]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 600.0
+offset_top = 150.0
+offset_right = 641.0
+offset_bottom = 173.0
+text = "Level"
+
+[node name="BlackReserve" type="HBoxContainer" parent="UI" unique_id=385964383]
+layout_mode = 0
+offset_left = 140.0
+offset_top = 15.0
+offset_right = 320.0
+offset_bottom = 65.0
+mouse_filter = 0
+
+[node name="DiceResult" type="TextureRect" parent="UI" unique_id=1388408821]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 805.0
+offset_top = 200.0
+offset_right = 965.0
+offset_bottom = 360.0
+texture = ExtResource("4_kldst")
+
+[node name="InfoPanel" type="Panel" parent="UI" unique_id=1534050416]
+z_index = -10
+layout_mode = 0
+offset_left = 660.0
+offset_top = 425.0
+offset_right = 1110.0
+offset_bottom = 605.0
+mouse_filter = 2
+
+[node name="Player1" type="VBoxContainer" parent="UI/InfoPanel" unique_id=975356603]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -175.0
+offset_top = -69.5
+offset_right = 175.0
+offset_bottom = 69.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PlayerInfo" type="HBoxContainer" parent="UI/InfoPanel/Player1" unique_id=1505654457]
+layout_mode = 2
+
+[node name="PlayerName" type="Label" parent="UI/InfoPanel/Player1/PlayerInfo" unique_id=866097821]
+layout_mode = 2
+text = "Player 1 - White 🤍"
+
+[node name="MovementPoints" type="Label" parent="UI/InfoPanel/Player1/PlayerInfo" unique_id=292071456]
+layout_mode = 2
+
+[node name="ErrorPoints" type="Label" parent="UI/InfoPanel/Player1/PlayerInfo" unique_id=959542366]
+layout_mode = 2
+
+[node name="StatusNotification" type="Label" parent="UI/InfoPanel/Player1" unique_id=1724540165]
+layout_mode = 2
+
+[node name="TimeStatusLabel" type="Label" parent="UI/InfoPanel/Player1" unique_id=368079600]
+custom_maximum_size = Vector2(350, -1)
+layout_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="TimeRow" type="BoxContainer" parent="UI/InfoPanel/Player1" unique_id=206682106]
+layout_mode = 2
+
+[node name="TimeBarContainer" type="Control" parent="UI/InfoPanel/Player1/TimeRow" unique_id=1524279926]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TimeBar" type="TextureProgressBar" parent="UI/InfoPanel/Player1/TimeRow/TimeBarContainer" unique_id=816713462]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+max_value = 40.0
+step = 0.01
+value = 40.0
+texture_progress = SubResource("GradientTexture2D_71axn")
+
+[node name="PhaseDivider" type="ColorRect" parent="UI/InfoPanel/Player1/TimeRow/TimeBarContainer/TimeBar" unique_id=178608210]
+z_index = 2
+layout_mode = 1
+anchors_preset = -1
+anchor_bottom = 1.0
+offset_left = 73.0
+offset_right = 74.0
+mouse_filter = 2
+
+[node name="RollLabel" type="Label" parent="UI/InfoPanel/Player1/TimeRow/TimeBarContainer/TimeBar" unique_id=368814846]
+layout_mode = 1
+anchors_preset = -1
+offset_left = 3.0
+offset_top = -2.0
+offset_right = 68.0
+offset_bottom = 21.0
+text = "🎲 "
+
+[node name="MovementLabel" type="Label" parent="UI/InfoPanel/Player1/TimeRow/TimeBarContainer/TimeBar" unique_id=1109219651]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 130.0
+offset_top = -23.0
+offset_right = 242.0
+text = "🚶 DI CHUYỂN"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TimeBackground" type="ColorRect" parent="UI/InfoPanel/Player1/TimeRow/TimeBarContainer" unique_id=712471169]
+z_index = -1
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -5.0
+mouse_filter = 2
+color = Color(0.06136909, 0.0613691, 0.06136909, 1)
+
+[node name="TimeLabel" type="Label" parent="UI/InfoPanel/Player1/TimeRow" unique_id=429186328]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+text = "40s"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="UI/InfoPanel/Player1" unique_id=259563055]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="RollButton" type="Button" parent="UI/InfoPanel/Player1/Buttons" unique_id=1672810931]
+layout_mode = 2
+text = "Tung xúc xắc"
+
+[node name="SkipButton" type="Button" parent="UI/InfoPanel/Player1/Buttons" unique_id=153688237]
+layout_mode = 2
+text = "Bỏ qua"
+
+[node name="Player2" type="VBoxContainer" parent="UI/InfoPanel" unique_id=27675358]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -175.0
+offset_top = -69.5
+offset_right = 175.0
+offset_bottom = 69.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PlayerInfo" type="HBoxContainer" parent="UI/InfoPanel/Player2" unique_id=2102308068]
+layout_mode = 2
+
+[node name="PlayerName" type="Label" parent="UI/InfoPanel/Player2/PlayerInfo" unique_id=985600952]
+layout_mode = 2
+text = "Player 2 - Black ⬛"
+
+[node name="MovementPoints" type="Label" parent="UI/InfoPanel/Player2/PlayerInfo" unique_id=1073017686]
+layout_mode = 2
+
+[node name="ErrorPoints" type="Label" parent="UI/InfoPanel/Player2/PlayerInfo" unique_id=1810404215]
+layout_mode = 2
+
+[node name="StatusNotification" type="Label" parent="UI/InfoPanel/Player2" unique_id=1089249881]
+layout_mode = 2
+
+[node name="TimeStatusLabel" type="Label" parent="UI/InfoPanel/Player2" unique_id=338325626]
+custom_maximum_size = Vector2(350, -1)
+layout_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="TimeRow" type="BoxContainer" parent="UI/InfoPanel/Player2" unique_id=1173537785]
+layout_mode = 2
+
+[node name="TimeBarContainer" type="Control" parent="UI/InfoPanel/Player2/TimeRow" unique_id=1042862992]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TimeBar" type="TextureProgressBar" parent="UI/InfoPanel/Player2/TimeRow/TimeBarContainer" unique_id=1458061408]
+z_index = 1
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+max_value = 40.0
+step = 0.01
+value = 40.0
+texture_progress = SubResource("GradientTexture2D_71axn")
+
+[node name="PhaseDivider" type="ColorRect" parent="UI/InfoPanel/Player2/TimeRow/TimeBarContainer/TimeBar" unique_id=1934099994]
+z_index = 2
+layout_mode = 1
+anchors_preset = -1
+anchor_bottom = 1.0
+offset_left = 73.0
+offset_right = 74.0
+mouse_filter = 2
+
+[node name="RollLabel" type="Label" parent="UI/InfoPanel/Player2/TimeRow/TimeBarContainer/TimeBar" unique_id=766846403]
+layout_mode = 1
+anchors_preset = -1
+offset_left = 3.0
+offset_top = -2.0
+offset_right = 68.0
+offset_bottom = 21.0
+text = "🎲 "
+
+[node name="MovementLabel" type="Label" parent="UI/InfoPanel/Player2/TimeRow/TimeBarContainer/TimeBar" unique_id=541134844]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 130.0
+offset_top = -23.0
+offset_right = 242.0
+text = "🚶 DI CHUYỂN"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TimeBackground" type="ColorRect" parent="UI/InfoPanel/Player2/TimeRow/TimeBarContainer" unique_id=1617601393]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -5.0
+color = Color(0, 0, 0, 1)
+
+[node name="TimeLabel" type="Label" parent="UI/InfoPanel/Player2/TimeRow" unique_id=944326476]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+text = "40s"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="UI/InfoPanel/Player2" unique_id=1436342520]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="RollButton" type="Button" parent="UI/InfoPanel/Player2/Buttons" unique_id=1880894446]
+layout_mode = 2
+text = "Tung xúc xắc"
+
+[node name="SkipButton" type="Button" parent="UI/InfoPanel/Player2/Buttons" unique_id=223967728]
+layout_mode = 2
+text = "Bỏ qua"
+
+[node name="NotificationLayer" type="Control" parent="UI" unique_id=1427546844]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_b2bpf")
+
+[node name="Notification" type="Label" parent="UI/NotificationLayer" unique_id=2069538080]
+layout_mode = 0
+offset_left = 500.0
+offset_top = 300.0
+offset_right = 608.0
+offset_bottom = 349.0
+text = "
+"
+
+[node name="WhiteReserve" type="HBoxContainer" parent="UI" unique_id=1492322227]
+layout_mode = 0
+offset_left = 140.0
+offset_top = 585.0
+offset_right = 322.0
+offset_bottom = 635.0
+mouse_filter = 0
+
+[node name="ReserveHighlightCell" type="Panel" parent="UI" unique_id=201240164]
+visible = false
+layout_mode = 0
+offset_right = 60.0
+offset_bottom = 60.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_w01mf")
+
+[node name="PauseButton" type="Button" parent="UI" unique_id=758094510]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -50.0
+offset_bottom = 50.0
+grow_horizontal = 0
+text = "⏸"
+
+[node name="PauseMenu" type="Control" parent="UI" unique_id=1438334485]
+visible = false
+z_index = 20
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("8_bf53h")
+
+[node name="Overlay" type="ColorRect" parent="UI/PauseMenu" unique_id=2135635195]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.07846785, 0.07846785, 0.07846785, 0.4)
+
+[node name="PausePanel" type="Panel" parent="UI/PauseMenu" unique_id=1395086554]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -175.0
+offset_right = 150.0
+offset_bottom = 175.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MainContainer" type="VBoxContainer" parent="UI/PauseMenu/PausePanel" unique_id=1763292192]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PauseTitle" type="Label" parent="UI/PauseMenu/PausePanel/MainContainer" unique_id=1077945465]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "TẠM DỪNG"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ButtonContainer" type="VBoxContainer" parent="UI/PauseMenu/PausePanel/MainContainer" unique_id=912661097]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="ResumeButton" type="Button" parent="UI/PauseMenu/PausePanel/MainContainer/ButtonContainer" unique_id=575472989]
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_fonts/font = ExtResource("11_3cx6b")
+theme_override_font_sizes/font_size = 27
+text = "Tiếp tục"
+script = ExtResource("12_wxwew")
+
+[node name="Glow" type="TextureRect" parent="UI/PauseMenu/PausePanel/MainContainer/ButtonContainer/ResumeButton" unique_id=980940929]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_jpyye")
+
+[node name="RestartButton" type="Button" parent="UI/PauseMenu/PausePanel/MainContainer/ButtonContainer" unique_id=324024487]
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_fonts/font = ExtResource("11_3cx6b")
+theme_override_font_sizes/font_size = 27
+text = " Chơi lại"
+script = ExtResource("12_wxwew")
+
+[node name="Glow" type="TextureRect" parent="UI/PauseMenu/PausePanel/MainContainer/ButtonContainer/RestartButton" unique_id=2056785021]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_alh3a")
+
+[node name="MenuButton" type="Button" parent="UI/PauseMenu/PausePanel/MainContainer/ButtonContainer" unique_id=630536557]
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_fonts/font = ExtResource("11_3cx6b")
+theme_override_font_sizes/font_size = 27
+text = "Về Menu"
+script = ExtResource("12_wxwew")
+
+[node name="Glow" type="TextureRect" parent="UI/PauseMenu/PausePanel/MainContainer/ButtonContainer/MenuButton" unique_id=448286219]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_4q8tf")
+
+[node name="RestartBlur" type="ColorRect" parent="UI/PauseMenu" unique_id=528621440]
+visible = false
+z_index = -1
+material = SubResource("ShaderMaterial_w01mf")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="RestartConfirm" type="Panel" parent="UI/PauseMenu" unique_id=1196862718]
+visible = false
+custom_minimum_size = Vector2(300, 180)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BlurBackground" type="ColorRect" parent="UI/PauseMenu/RestartConfirm" unique_id=1522627645]
+material = SubResource("ShaderMaterial_w01mf")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MainContainer" type="VBoxContainer" parent="UI/PauseMenu/RestartConfirm" unique_id=342582018]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+
+[node name="ConfirmLabel" type="Label" parent="UI/PauseMenu/RestartConfirm/MainContainer" unique_id=57813268]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("11_3cx6b")
+theme_override_font_sizes/font_size = 30
+text = "Chơi lại?"
+horizontal_alignment = 1
+
+[node name="ButtonContainer" type="HBoxContainer" parent="UI/PauseMenu/RestartConfirm/MainContainer" unique_id=2048125238]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="ConfirmRestartButton" type="Button" parent="UI/PauseMenu/RestartConfirm/MainContainer/ButtonContainer" unique_id=1438102703]
+custom_minimum_size = Vector2(120, 45)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("11_3cx6b")
+text = "OK"
+
+[node name="CancelRestartButton" type="Button" parent="UI/PauseMenu/RestartConfirm/MainContainer/ButtonContainer" unique_id=1636158777]
+custom_minimum_size = Vector2(120, 45)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("11_3cx6b")
+text = "KO"
+
+[node name="MenuConfirm" type="Panel" parent="UI/PauseMenu" unique_id=567788483]
+visible = false
+custom_minimum_size = Vector2(300, 180)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MainContainer" type="VBoxContainer" parent="UI/PauseMenu/MenuConfirm" unique_id=709647461]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -127.5
+offset_top = -45.5
+offset_right = 127.5
+offset_bottom = 45.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ConfirmLabel" type="Label" parent="UI/PauseMenu/MenuConfirm/MainContainer" unique_id=619370477]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("11_3cx6b")
+theme_override_font_sizes/font_size = 30
+text = "Về menu?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ButtonContainer" type="HBoxContainer" parent="UI/PauseMenu/MenuConfirm/MainContainer" unique_id=850134916]
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="ConfirmMenuButton" type="Button" parent="UI/PauseMenu/MenuConfirm/MainContainer/ButtonContainer" unique_id=1649397193]
+custom_minimum_size = Vector2(120, 45)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("11_3cx6b")
+text = "OK"
+
+[node name="CancelMenuButton" type="Button" parent="UI/PauseMenu/MenuConfirm/MainContainer/ButtonContainer" unique_id=1036903654]
+custom_minimum_size = Vector2(120, 45)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("11_3cx6b")
+text = "Hủy"
+
+[node name="GameOver" type="Control" parent="UI" unique_id=1329385263]
+process_mode = 3
+visible = false
+z_index = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Overlay" type="ColorRect" parent="UI/GameOver" unique_id=1755832810]
+modulate = Color(1, 1, 1, 0)
+z_index = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.07846785, 0.07846785, 0.07846785, 0.4)
+
+[node name="GameOverContent" type="Control" parent="UI/GameOver" unique_id=388734810]
+modulate = Color(1, 1, 1, 0)
+custom_minimum_size = Vector2(420, 300)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.85, 0.85)
+pivot_offset = Vector2(210, 150)
+mouse_filter = 2
+
+[node name="PvPWhiteWin" type="Panel" parent="UI/GameOver/GameOverContent" unique_id=555106172]
+visible = false
+z_index = 10
+custom_minimum_size = Vector2(420, 300)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.85, 0.85)
+pivot_offset = Vector2(210, 150)
+theme_override_styles/panel = SubResource("StyleBoxFlat_h8moh")
+
+[node name="MainContainer" type="VBoxContainer" parent="UI/GameOver/GameOverContent/PvPWhiteWin" unique_id=1599726497]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+
+[node name="GameOverTitle" type="Label" parent="UI/GameOver/GameOverContent/PvPWhiteWin/MainContainer" unique_id=1497284739]
+layout_mode = 2
+theme_override_constants/paragraph_spacing = 0
+theme_override_font_sizes/font_size = 36
+text = "GAME OVER"
+horizontal_alignment = 1
+
+[node name="WinnerLabel" type="Label" parent="UI/GameOver/GameOverContent/PvPWhiteWin/MainContainer" unique_id=1704269644]
+layout_mode = 2
+theme_override_constants/paragraph_spacing = 0
+theme_override_font_sizes/font_size = 28
+text = "Trắng THẮNG!!!"
+horizontal_alignment = 1
+
+[node name="ButtonContainer" type="VBoxContainer" parent="UI/GameOver/GameOverContent/PvPWhiteWin/MainContainer" unique_id=1512554749]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 20
+
+[node name="RestartButton" type="Button" parent="UI/GameOver/GameOverContent/PvPWhiteWin/MainContainer/ButtonContainer" unique_id=1924730899]
+custom_minimum_size = Vector2(220, 50)
+layout_mode = 2
+size_flags_vertical = 3
+text = "Chơi lại"
+
+[node name="BakcToMenuButton" type="Button" parent="UI/GameOver/GameOverContent/PvPWhiteWin/MainContainer/ButtonContainer" unique_id=1524119120]
+custom_minimum_size = Vector2(220, 50)
+layout_mode = 2
+size_flags_vertical = 3
+text = "Menu"
+
+[node name="PvPBlackWin" type="Panel" parent="UI/GameOver/GameOverContent" unique_id=1464598086]
+visible = false
+z_index = 10
+custom_minimum_size = Vector2(420, 300)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(210, 150)
+theme_override_styles/panel = SubResource("StyleBoxFlat_h8moh")
+
+[node name="MainContainer" type="VBoxContainer" parent="UI/GameOver/GameOverContent/PvPBlackWin" unique_id=725895561]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+
+[node name="GameOverTitle" type="Label" parent="UI/GameOver/GameOverContent/PvPBlackWin/MainContainer" unique_id=786090116]
+layout_mode = 2
+theme_override_constants/paragraph_spacing = 0
+theme_override_font_sizes/font_size = 36
+text = "GAME OVER"
+horizontal_alignment = 1
+
+[node name="WinnerLabel" type="Label" parent="UI/GameOver/GameOverContent/PvPBlackWin/MainContainer" unique_id=431226603]
+layout_mode = 2
+theme_override_constants/paragraph_spacing = 0
+theme_override_font_sizes/font_size = 28
+text = "Đen THẮNG!!!"
+horizontal_alignment = 1
+
+[node name="ButtonContainer" type="VBoxContainer" parent="UI/GameOver/GameOverContent/PvPBlackWin/MainContainer" unique_id=1941980965]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 20
+
+[node name="RestartButton" type="Button" parent="UI/GameOver/GameOverContent/PvPBlackWin/MainContainer/ButtonContainer" unique_id=1790670283]
+custom_minimum_size = Vector2(220, 50)
+layout_mode = 2
+size_flags_vertical = 3
+text = "Chơi lại"
+
+[node name="BakcToMenuButton" type="Button" parent="UI/GameOver/GameOverContent/PvPBlackWin/MainContainer/ButtonContainer" unique_id=1587889184]
+custom_minimum_size = Vector2(220, 50)
+layout_mode = 2
+size_flags_vertical = 3
+text = "Menu"
+
+[node name="PvEWhiteWin" type="Panel" parent="UI/GameOver/GameOverContent" unique_id=1788515615]
+visible = false
+z_index = 10
+custom_minimum_size = Vector2(420, 300)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(210, 150)
+theme_override_styles/panel = SubResource("StyleBoxFlat_h8moh")
+
+[node name="MainContainer" type="VBoxContainer" parent="UI/GameOver/GameOverContent/PvEWhiteWin" unique_id=483591584]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+
+[node name="GameOverTitle" type="Label" parent="UI/GameOver/GameOverContent/PvEWhiteWin/MainContainer" unique_id=1216679863]
+layout_mode = 2
+theme_override_constants/paragraph_spacing = 0
+theme_override_font_sizes/font_size = 36
+text = "GAME OVER"
+horizontal_alignment = 1
+
+[node name="WinnerLabel" type="Label" parent="UI/GameOver/GameOverContent/PvEWhiteWin/MainContainer" unique_id=952918894]
+layout_mode = 2
+theme_override_constants/paragraph_spacing = 0
+theme_override_font_sizes/font_size = 28
+text = "THẮNG!!!"
+horizontal_alignment = 1
+
+[node name="ButtonContainer" type="VBoxContainer" parent="UI/GameOver/GameOverContent/PvEWhiteWin/MainContainer" unique_id=1526342878]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 20
+
+[node name="RestartButton" type="Button" parent="UI/GameOver/GameOverContent/PvEWhiteWin/MainContainer/ButtonContainer" unique_id=582919542]
+custom_minimum_size = Vector2(220, 50)
+layout_mode = 2
+size_flags_vertical = 3
+text = "Chơi lại"
+
+[node name="BakcToMenuButton" type="Button" parent="UI/GameOver/GameOverContent/PvEWhiteWin/MainContainer/ButtonContainer" unique_id=411267859]
+custom_minimum_size = Vector2(220, 50)
+layout_mode = 2
+size_flags_vertical = 3
+text = "Menu"
+
+[node name="PvEWhiteLose" type="Panel" parent="UI/GameOver/GameOverContent" unique_id=2113993410]
+visible = false
+z_index = 10
+custom_minimum_size = Vector2(420, 300)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(210, 150)
+theme_override_styles/panel = SubResource("StyleBoxFlat_71axn")
+
+[node name="MainContainer" type="VBoxContainer" parent="UI/GameOver/GameOverContent/PvEWhiteLose" unique_id=1300481031]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+
+[node name="GameOverTitle" type="Label" parent="UI/GameOver/GameOverContent/PvEWhiteLose/MainContainer" unique_id=1398704126]
+layout_mode = 2
+theme_override_constants/paragraph_spacing = 0
+theme_override_font_sizes/font_size = 36
+text = "GAME OVER"
+horizontal_alignment = 1
+
+[node name="WinnerLabel" type="Label" parent="UI/GameOver/GameOverContent/PvEWhiteLose/MainContainer" unique_id=982155077]
+layout_mode = 2
+theme_override_constants/paragraph_spacing = 0
+theme_override_font_sizes/font_size = 28
+text = "THUA"
+horizontal_alignment = 1
+
+[node name="ButtonContainer" type="VBoxContainer" parent="UI/GameOver/GameOverContent/PvEWhiteLose/MainContainer" unique_id=974973190]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 20
+
+[node name="RestartButton" type="Button" parent="UI/GameOver/GameOverContent/PvEWhiteLose/MainContainer/ButtonContainer" unique_id=906673118]
+custom_minimum_size = Vector2(220, 50)
+layout_mode = 2
+size_flags_vertical = 3
+text = "Chơi lại"
+
+[node name="BakcToMenuButton" type="Button" parent="UI/GameOver/GameOverContent/PvEWhiteLose/MainContainer/ButtonContainer" unique_id=787012293]
+custom_minimum_size = Vector2(220, 50)
+layout_mode = 2
+size_flags_vertical = 3
+text = "Menu"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="UI/GameOver" unique_id=1074767111]
+libraries/ = SubResource("AnimationLibrary_3so38")
+
+[node name="Bot" type="Node" parent="." unique_id=884293432]
+script = ExtResource("8_2irst")
