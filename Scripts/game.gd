@@ -558,6 +558,36 @@ func game_over(winner):
 
 	game_ended = true
 	timer.stop()
+		# =========================
+	# LƯU LỊCH SỬ VÁN ĐẤU
+	# =========================
+
+	var game_mode = "PvP" if Globals.player_2_type == Globals.PLAYER_2_TYPE.HUMAN else "PvE"
+
+	var difficulty = null
+
+	if game_mode == "PvE":
+		var difficulty_names = ["Dễ", "Trung bình", "Khó", "Insane", "Extreme"]
+
+		if Globals.ai_difficulty >= 0 and Globals.ai_difficulty < difficulty_names.size():
+			difficulty = difficulty_names[Globals.ai_difficulty]
+
+	var match_data = {
+		"match_id": MatchHistory.load_match_history().size() + 1,
+		"date": Time.get_datetime_string_from_system(),
+		"mode": game_mode,
+		"difficulty": difficulty,
+		"white_player": "Người chơi 1" if game_mode == "PvP" else "Người chơi",
+		"black_player": "Người chơi 2" if game_mode == "PvP" else "Bot",
+		"winner": "WHITE" if winner == Globals.COLORS.WHITE else "BLACK",
+		"white_errors": timeout_errors[Globals.COLORS.WHITE],
+		"black_errors": timeout_errors[Globals.COLORS.BLACK]
+	}
+
+	if MatchHistory.save_match(match_data):
+		print("✅ Đã lưu lịch sử ván đấu!")
+	else:
+		push_warning("Không thể lưu lịch sử ván đấu!")
 	board.clear_highlight_cells()
 	board.ui.deselect_reserve()
 	board.ui.clear_reserve_highlights()
@@ -595,8 +625,8 @@ func back_to_menu():
 	get_tree().change_scene_to_file("res://Scenes/TestMenu.tscn")
 
 func update_visible_player() -> void:
-	%Player1.visible = (current_player == Globals.COLORS.WHITE)
-	%Player2.visible = (current_player == Globals.COLORS.BLACK)
+	%Player1.visible = true
+	%Player2.visible = true
 
 func get_mode_text() -> String:
 	if Globals.player_2_type == Globals.PLAYER_2_TYPE.HUMAN:

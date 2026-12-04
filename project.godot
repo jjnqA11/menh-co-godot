@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="moriyachess2.4.1"
+config/name="mChess2.4"
 run/main_scene="uid://b2o3mfyp37kb2"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
@@ -25,6 +25,7 @@ Globals="*uid://3bpqdkao06li"
 Sfx="*uid://bko8ou2pw5lhy"
 Music="*uid://pgxpvafsoqvn"
 UserSettings="*uid://curpda08asfxy"
+MatchHistory="*uid://c0yn5wlwekgi8"
 
 [display]
 
@@ -32,6 +33,10 @@ window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/godot-sqlite/plugin.cfg")
 
 [internationalization]
 

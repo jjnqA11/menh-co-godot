@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://duae715gosql8"]
+
+[ext_resource type="Script" uid="uid://byvk7emepqhbt" path="res://Scripts/sqlite_test.gd" id="1_ko2s7"]
+
+[node name="TestDB" type="Node" unique_id=1327375525]
+script = ExtResource("1_ko2s7")

@@ -20,6 +20,7 @@ MENU_PVE,NGƯỜI vs MÁY,PLAYER vs BOT
 MENU_PVP,NGƯỜI vs NGƯỜI,PLAYER vs PLAYER
 MENU_TUTORIAL,HƯỚNG DẪN,HOW TO PLAY
 MENU_SETTINGS,CÀI ĐẶT,SETTINGS
+MENU_HISTORY,LỊCH SỬ ĐẤU,MATCH HISTORY
 MENU_EXIT,THOÁT,EXIT
 MENU_TITLE_DIFFICULTY,CHỌN ĐỘ KHÓ,SELECT DIFFICULTY
 EASY_BUTTON,DỄ,EASY
@@ -65,3 +66,53 @@ TUTORIAL_P7_S0,"Đừng để thời gian trôi qua vô ích.\nTrong giai đoạ
 TUTORIAL_P7_S1,"\nNếu bạn thua, coi như trận đấu kết thúc","\nIf you lose, the match is immediately over."
 TUTORIAL_TITLE_8,"SẴN SÀNG","READY FOR BATTLE"
 TUTORIAL_P8_S0,"Vậy là bạn đã nắm được những quy tắc cơ bản của trò chơi.\nChiến thắng nằm ở cách bạn sử dụng từng điểm di chuyển và xây dựng chiến thuật.\nĐấu trường đã sẵn sàng. Bạn đã sẵn sàng chưa?\nCHÚC BẠN CÓ NHỮNG TRẬN ĐẤU THẬT TUYỆT VỜI!","Now you know the core rules of the game!\nVictory lies in how you spend every movement point and craft your strategy.\nThe arena awaits. Are you ready?\nWISH YOU AMAZING MATCHES!"
+
+HISTORY_TITLE,LỊCH SỬ ĐẤU,MATCH HISTORY
+HISTORY_COUNT,%d ván đấu,%d matches
+BACK,Quay lại,Back
+CLEAR_ALL,Xóa tất cả,Clear all
+DELETE,Xóa,Delete
+CANCEL,Hủy,Cancel
+NOTICE,Thông báo,Notice
+CONFIRM_DELETE,Xác nhận xóa,Confirm deletion
+MATCH_TITLE,VÁN ĐẤU #%d,MATCH #%d
+DATE_PLAYED,Ngày chơi: %s,Date played: %s
+PLAYER_NAMES_LINE,Trắng: %s | Đen: %s,White: %s | Black: %s
+RESULT_LINE,Kết quả: %s | Độ khó: %s,Result: %s | Difficulty: %s
+WHITE_WINS,Trắng thắng,White wins
+BLACK_WINS,Đen thắng,Black wins
+MODE_PVE,Người vs Máy,Player vs AI
+MODE_PVP,Người vs Người,Player vs Player
+DIFFICULTY_EASY,Dễ,Easy
+DIFFICULTY_MEDIUM,Trung bình,Medium
+DIFFICULTY_HARD,Khó,Hard
+NOT_APPLICABLE,Không áp dụng,N/A
+ERRORS_LINE,Lỗi Trắng: %d | Lỗi Đen: %d,White errors: %d | Black errors: %d
+NO_HISTORY_TITLE,CHƯA CÓ LỊCH SỬ ĐẤU,NO MATCH HISTORY
+NO_HISTORY_SUBTITLE,Các trận đấu đã hoàn thành sẽ xuất hiện tại đây,Completed matches will appear here.
+CONFIRM_DELETE_MATCH,Bạn có chắc chắn muốn xóa ván đấu #%d?,Are you sure you want to delete match #%d?
+CONFIRM_DELETE_ALL,Bạn có chắc chắn muốn xóa toàn bộ %d ván đấu?,Are you sure you want to delete all %d matches?
+DELETE_SUCCESS,Đã xóa dữ liệu thành công.,Data deleted successfully.
+DELETE_FAILED,Không thể xóa dữ liệu. Vui lòng thử lại.,Unable to delete data. Please try again.
+EMPTY_HISTORY,Hiện không có lịch sử đấu để xóa.,There is no match history to delete.
+
+CONFIRM_DELETE_TITLE,Xác nhận xóa,Confirm deletion
+CONFIRM_DELETE_MATCH_MESSAGE,Bạn có chắc chắn muốn xóa ván đấu #%d?\nDữ liệu sau khi xóa sẽ không thể khôi phục.,Are you sure you want to delete match #%d?\nThis data cannot be recovered.
+CONFIRM_DELETE_ALL_MESSAGE,Bạn có chắc chắn muốn xóa toàn bộ %d ván đấu?\nTất cả dữ liệu lịch sử sẽ bị xóa vĩnh viễn.,Are you sure you want to delete all %d matches?\nAll match history will be permanently deleted.
+CONFIRM_CANCEL,Hủy,Cancel
+NOTICE_NO_MATCH_HISTORY,Hiện không có lịch sử đấu để xóa.,There is no match history to delete.
+NOTICE_DELETE_ALL_SUCCESS,Đã xóa toàn bộ lịch sử đấu.,All match history has been deleted.
+NOTICE_DELETE_MATCH_SUCCESS,Đã xóa ván đấu #%d.,Match #%d has been deleted.
+NOTICE_DELETE_FAILED,Không thể xóa dữ liệu. Vui lòng thử lại.,Could not delete the data. Please try again.
+
+CONFIRM_DELETE,Xác nhận xóa,Confirm deletion
+NOTICE,Thông báo,Notice
+DELETE,Xóa,Delete
+CANCEL,Hủy,Cancel
+CLOSE,Đóng,Close
+NO_HISTORY_TITLE,CHƯA CÓ LỊCH SỬ ĐẤU,NO MATCH HISTORY
+NO_HISTORY_SUBTITLE,Các trận đấu đã hoàn thành sẽ xuất hiện tại đây,Completed matches will appear here.
+EMPTY_HISTORY,Hiện không có lịch sử đấu để xóa.,There is no match history to delete.
+DELETE_SUCCESS,Đã xóa dữ liệu thành công.,Data deleted successfully.
+DELETE_ALL_SUCCESS,Đã xóa toàn bộ lịch sử đấu.,All match history has been deleted.
+DELETE_FAILED,Không thể xóa dữ liệu. Vui lòng thử lại.,Unable to delete data. Please try again.

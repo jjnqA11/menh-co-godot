@@ -166,6 +166,30 @@ mouse_filter = 2
 texture = SubResource("GradientTexture2D_jpyye")
 expand_mode = 1
 
+[node name="HistoryButton" type="Button" parent="MenuContainer" unique_id=263391693]
+custom_minimum_size = Vector2(300, 60)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_mwldk")
+theme_override_font_sizes/font_size = 24
+text = "LỊCH SỬ ĐẤU"
+flat = true
+script = ExtResource("5_mwldk")
+
+[node name="Glow" type="TextureRect" parent="MenuContainer/HistoryButton" unique_id=1706797723]
+show_behind_parent = true
+texture_filter = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -3.0
+offset_bottom = -3.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_jpyye")
+expand_mode = 1
+
 [node name="ExitButton" type="Button" parent="MenuContainer" unique_id=1853571702]
 custom_minimum_size = Vector2(300, 60)
 layout_mode = 2
@@ -194,4 +218,5 @@ expand_mode = 1
 [connection signal="pressed" from="MenuContainer/PvPButton" to="." method="_on_pv_p_button_pressed"]
 [connection signal="pressed" from="MenuContainer/HowToPlayButton" to="." method="_on_how_to_play_button_pressed"]
 [connection signal="pressed" from="MenuContainer/SettingsButton" to="." method="_on_settings_button_pressed"]
+[connection signal="pressed" from="MenuContainer/HistoryButton" to="." method="_on_history_button_pressed"]
 [connection signal="pressed" from="MenuContainer/ExitButton" to="." method="_on_exit_button_pressed"]

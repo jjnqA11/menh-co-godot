@@ -441,10 +441,10 @@ script = ExtResource("52_n24vg")
 [node name="ModeLabel" type="Label" parent="UI" unique_id=2074071549]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 600.0
-offset_top = 150.0
-offset_right = 641.0
-offset_bottom = 173.0
+offset_left = 715.0
+offset_top = 400.0
+offset_right = 756.0
+offset_bottom = 423.0
 text = "Level"
 
 [node name="BlackReserve" type="HBoxContainer" parent="UI" unique_id=385964383]
@@ -459,9 +459,9 @@ mouse_filter = 0
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 805.0
-offset_top = 200.0
+offset_top = 230.0
 offset_right = 965.0
-offset_bottom = 360.0
+offset_bottom = 390.0
 texture = ExtResource("4_kldst")
 
 [node name="InfoPanel" type="Panel" parent="UI" unique_id=1534050416]
@@ -482,9 +482,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -175.0
-offset_top = -69.5
+offset_top = -70.5
 offset_right = 175.0
-offset_bottom = 69.5
+offset_bottom = 68.5
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -587,7 +587,15 @@ text = "Tung xúc xắc"
 layout_mode = 2
 text = "Bỏ qua"
 
-[node name="Player2" type="VBoxContainer" parent="UI/InfoPanel" unique_id=27675358]
+[node name="InfoPanel2" type="Panel" parent="UI" unique_id=311010189]
+z_index = -10
+layout_mode = 0
+offset_left = 660.0
+offset_top = 40.0
+offset_right = 1110.0
+offset_bottom = 220.0
+
+[node name="Player2" type="VBoxContainer" parent="UI/InfoPanel2" unique_id=27675358]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 8
@@ -596,43 +604,43 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -175.0
-offset_top = -69.5
+offset_top = -66.5
 offset_right = 175.0
-offset_bottom = 69.5
+offset_bottom = 72.5
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="PlayerInfo" type="HBoxContainer" parent="UI/InfoPanel/Player2" unique_id=2102308068]
+[node name="PlayerInfo" type="HBoxContainer" parent="UI/InfoPanel2/Player2" unique_id=2102308068]
 layout_mode = 2
 
-[node name="PlayerName" type="Label" parent="UI/InfoPanel/Player2/PlayerInfo" unique_id=985600952]
+[node name="PlayerName" type="Label" parent="UI/InfoPanel2/Player2/PlayerInfo" unique_id=985600952]
 layout_mode = 2
 text = "Player 2 - Black ⬛"
 
-[node name="MovementPoints" type="Label" parent="UI/InfoPanel/Player2/PlayerInfo" unique_id=1073017686]
+[node name="MovementPoints" type="Label" parent="UI/InfoPanel2/Player2/PlayerInfo" unique_id=1073017686]
 layout_mode = 2
 
-[node name="ErrorPoints" type="Label" parent="UI/InfoPanel/Player2/PlayerInfo" unique_id=1810404215]
+[node name="ErrorPoints" type="Label" parent="UI/InfoPanel2/Player2/PlayerInfo" unique_id=1810404215]
 layout_mode = 2
 
-[node name="StatusNotification" type="Label" parent="UI/InfoPanel/Player2" unique_id=1089249881]
+[node name="StatusNotification" type="Label" parent="UI/InfoPanel2/Player2" unique_id=1089249881]
 layout_mode = 2
 
-[node name="TimeStatusLabel" type="Label" parent="UI/InfoPanel/Player2" unique_id=338325626]
+[node name="TimeStatusLabel" type="Label" parent="UI/InfoPanel2/Player2" unique_id=338325626]
 custom_maximum_size = Vector2(350, -1)
 layout_mode = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="TimeRow" type="BoxContainer" parent="UI/InfoPanel/Player2" unique_id=1173537785]
+[node name="TimeRow" type="BoxContainer" parent="UI/InfoPanel2/Player2" unique_id=1173537785]
 layout_mode = 2
 
-[node name="TimeBarContainer" type="Control" parent="UI/InfoPanel/Player2/TimeRow" unique_id=1042862992]
+[node name="TimeBarContainer" type="Control" parent="UI/InfoPanel2/Player2/TimeRow" unique_id=1042862992]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="TimeBar" type="TextureProgressBar" parent="UI/InfoPanel/Player2/TimeRow/TimeBarContainer" unique_id=1458061408]
+[node name="TimeBar" type="TextureProgressBar" parent="UI/InfoPanel2/Player2/TimeRow/TimeBarContainer" unique_id=1458061408]
 z_index = 1
 layout_mode = 1
 anchors_preset = -1
@@ -643,7 +651,7 @@ step = 0.01
 value = 40.0
 texture_progress = SubResource("GradientTexture2D_71axn")
 
-[node name="PhaseDivider" type="ColorRect" parent="UI/InfoPanel/Player2/TimeRow/TimeBarContainer/TimeBar" unique_id=1934099994]
+[node name="PhaseDivider" type="ColorRect" parent="UI/InfoPanel2/Player2/TimeRow/TimeBarContainer/TimeBar" unique_id=1934099994]
 z_index = 2
 layout_mode = 1
 anchors_preset = -1
@@ -652,7 +660,7 @@ offset_left = 73.0
 offset_right = 74.0
 mouse_filter = 2
 
-[node name="RollLabel" type="Label" parent="UI/InfoPanel/Player2/TimeRow/TimeBarContainer/TimeBar" unique_id=766846403]
+[node name="RollLabel" type="Label" parent="UI/InfoPanel2/Player2/TimeRow/TimeBarContainer/TimeBar" unique_id=766846403]
 layout_mode = 1
 anchors_preset = -1
 offset_left = 3.0
@@ -661,7 +669,7 @@ offset_right = 68.0
 offset_bottom = 21.0
 text = "🎲 "
 
-[node name="MovementLabel" type="Label" parent="UI/InfoPanel/Player2/TimeRow/TimeBarContainer/TimeBar" unique_id=541134844]
+[node name="MovementLabel" type="Label" parent="UI/InfoPanel2/Player2/TimeRow/TimeBarContainer/TimeBar" unique_id=541134844]
 layout_mode = 1
 anchors_preset = -1
 anchor_top = 1.0
@@ -673,7 +681,7 @@ text = "🚶 DI CHUYỂN"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="TimeBackground" type="ColorRect" parent="UI/InfoPanel/Player2/TimeRow/TimeBarContainer" unique_id=1617601393]
+[node name="TimeBackground" type="ColorRect" parent="UI/InfoPanel2/Player2/TimeRow/TimeBarContainer" unique_id=1617601393]
 layout_mode = 1
 anchors_preset = -1
 anchor_right = 1.0
@@ -681,22 +689,22 @@ anchor_bottom = 1.0
 offset_right = -5.0
 color = Color(0, 0, 0, 1)
 
-[node name="TimeLabel" type="Label" parent="UI/InfoPanel/Player2/TimeRow" unique_id=944326476]
+[node name="TimeLabel" type="Label" parent="UI/InfoPanel2/Player2/TimeRow" unique_id=944326476]
 custom_minimum_size = Vector2(40, 0)
 layout_mode = 2
 text = "40s"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Buttons" type="HBoxContainer" parent="UI/InfoPanel/Player2" unique_id=1436342520]
+[node name="Buttons" type="HBoxContainer" parent="UI/InfoPanel2/Player2" unique_id=1436342520]
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="RollButton" type="Button" parent="UI/InfoPanel/Player2/Buttons" unique_id=1880894446]
+[node name="RollButton" type="Button" parent="UI/InfoPanel2/Player2/Buttons" unique_id=1880894446]
 layout_mode = 2
 text = "Tung xúc xắc"
 
-[node name="SkipButton" type="Button" parent="UI/InfoPanel/Player2/Buttons" unique_id=223967728]
+[node name="SkipButton" type="Button" parent="UI/InfoPanel2/Player2/Buttons" unique_id=223967728]
 layout_mode = 2
 text = "Bỏ qua"
 
@@ -1174,7 +1182,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_constants/paragraph_spacing = 0
 theme_override_font_sizes/font_size = 28
-text = "THẮNG!!!"
+text = "TRẮNG THẮNG!!!"
 horizontal_alignment = 1
 
 [node name="ButtonContainer" type="VBoxContainer" parent="UI/GameOver/GameOverContent/PvEWhiteWin/MainContainer" unique_id=1526342878]
@@ -1227,7 +1235,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_constants/paragraph_spacing = 0
 theme_override_font_sizes/font_size = 28
-text = "THUA"
+text = "TRẮNG THUA"
 horizontal_alignment = 1
 
 [node name="ButtonContainer" type="VBoxContainer" parent="UI/GameOver/GameOverContent/PvEWhiteLose/MainContainer" unique_id=974973190]
