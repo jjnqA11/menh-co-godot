@@ -25,6 +25,8 @@ var black_pawns_captured = 0
 var white_pawns_captured = 0
 var selected_swap_piece = null
 var used_reserve_slots = []
+# Danh sách sự kiện quân cờ của ván đấu hiện tại
+var pending_piece_events: Array[Dictionary] = []
 
 func _ready():
 	draw_board()
@@ -243,7 +245,11 @@ func _unhandled_input(event):
 						var swap_position = piece_at_target.board_position
 						var swap_color = game_handle.current_player
 						var swap_type = ui.selected_reserve_type
-						
+						# Ghi nhận sự kiện thay quân dự bị
+						record_reserve_swap_event(
+							piece_at_target,
+							swap_type
+						)
 						game_handle.dice.remaining_points = 0
 						game_handle.update_movement_points_ui(game_handle.current_player)
 						
@@ -348,7 +354,79 @@ func get_piece_at(position: Vector2):
 
 	return null
 
+func get_piece_type_name(piece_type: int) -> String:
+	match piece_type:
+		Globals.PIECE_TYPES.PAWN:
+			return "PAWN"
+		Globals.PIECE_TYPES.ROOK:
+			return "ROOK"
+		Globals.PIECE_TYPES.BISHOP:
+			return "BISHOP"
+		Globals.PIECE_TYPES.QUEEN:
+			return "QUEEN"
+		Globals.PIECE_TYPES.KING:
+			return "KING"
+
+	return "UNKNOWN"
+
+func record_capture_event(piece) -> void:
+	# Bên thực hiện ăn quân là đối thủ của quân bị ăn
+	var actor_color = (
+		Globals.COLORS.WHITE
+		if piece.color == Globals.COLORS.BLACK
+		else Globals.COLORS.BLACK
+	)
+
+	var event_data = {
+		"event_type": "CAPTURE",
+		"actor_side": (
+            "WHITE"
+			if actor_color == Globals.COLORS.WHITE
+			else "BLACK"
+		),
+		"removed_piece_type": get_piece_type_name(
+			piece.piece_type
+		),
+		"reserve_piece_type": null
+	}
+
+	pending_piece_events.append(event_data)
+
+	print("Đã ghi nhận sự kiện ăn quân: ", event_data)
+
+func record_reserve_swap_event(
+	removed_piece,
+	reserve_piece_type: int
+) -> void:
+
+	var event_data = {
+		"event_type": "RESERVE_SWAP",
+
+		"actor_side": (
+            "WHITE"
+			if removed_piece.color == Globals.COLORS.WHITE
+			else "BLACK"
+		),
+
+		"removed_piece_type": get_piece_type_name(
+			removed_piece.piece_type
+		),
+
+		"reserve_piece_type": get_piece_type_name(
+			reserve_piece_type
+		)
+	}
+
+	pending_piece_events.append(event_data)
+
+	print(
+		"Đã ghi nhận sự kiện thay quân dự bị: ",
+		event_data
+	)
+
 func remove_piece(piece):
+	# Ghi nhận sự kiện trước khi xóa quân
+	record_capture_event(piece)
 	if piece.piece_type == Globals.PIECE_TYPES.KING:
 		var winner = Globals.COLORS.WHITE if piece.color == Globals.COLORS.BLACK else Globals.COLORS.BLACK
 		pieces.erase(piece)
@@ -614,6 +692,12 @@ func swap_with_reserve(piece, reserve_type, reserve_slot):
 
 	var swap_position = piece.board_position
 	var swap_color = game_handle.current_player
+
+# Ghi nhận sự kiện thay quân của BOT
+	record_reserve_swap_event(
+		piece,
+		reserve_type
+	)
 
 	# Xóa quân cũ
 	movable_pieces.erase(piece)

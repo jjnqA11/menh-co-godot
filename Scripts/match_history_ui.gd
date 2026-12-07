@@ -4,6 +4,14 @@ extends Control
 var history_list: VBoxContainer
 var count_label: Label
 
+# Quản lý Accordion
+var expanded_match_id: int = -1
+
+var expanded_detail_clip: Control = null
+var expanded_toggle_button: Button = null
+
+var accordion_tween: Tween
+
 var confirm_dialog: ConfirmationDialog
 var notice_dialog: AcceptDialog
 
@@ -12,6 +20,11 @@ var pending_delete_all: bool = false
 @onready var back_button: Button = %BackButton
 
 const VVM_AYU_MINCHO_REGULAR = preload("uid://iyeglmdqpkge")
+const CHESS_SPRITE_SHEET = preload(
+    "res://Assets/Chess/32x32 Chess Detailed (SpriteSheet).png"
+)
+
+const PIECE_SPRITE_SIZE = 34
 var history_theme: Theme
 var dialog_dim_overlay: ColorRect
 
@@ -192,6 +205,13 @@ func show_notice(message: String):
 # =====================================================
 
 func display_history():
+	# Reset Accordion khi tải lại danh sách
+	if accordion_tween != null and accordion_tween.is_running():
+		accordion_tween.kill()
+
+	expanded_match_id = -1
+	expanded_detail_clip = null
+	expanded_toggle_button = null
 	# Xóa giao diện cũ
 	for child in history_list.get_children():
 		history_list.remove_child(child)
@@ -254,9 +274,15 @@ func create_match_card(item: Dictionary, index: int):
 	margin.add_theme_constant_override("margin_bottom", 12)
 	card.add_child(margin)
 
+	# Layout dọc cho toàn bộ thẻ trận đấu
+	var card_layout = VBoxContainer.new()
+	card_layout.add_theme_constant_override("separation", 8)
+	margin.add_child(card_layout)
+
+	# Hàng thông tin tổng quát
 	var row = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 15)
-	margin.add_child(row)
+	card_layout.add_child(row)
 
 	# Thông tin trận đấu
 	var content = VBoxContainer.new()
@@ -348,6 +374,923 @@ func create_match_card(item: Dictionary, index: int):
 	delete_button.pressed.connect(_confirm_delete_match.bind(match_id))
 	row.add_child(delete_button)
 
+	# =========================================
+	# NÚT MỞ RỘNG CHI TIẾT
+	# =========================================
+
+	var expand_button = Button.new()
+	expand_button.text = "⌄"
+	expand_button.tooltip_text = "Xem chi tiết trận đấu"
+	expand_button.custom_minimum_size = Vector2(75, 38)
+	expand_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	expand_button.add_theme_font_size_override("font_size", 20)
+
+	expand_button.add_theme_stylebox_override(
+		"normal",
+		make_style(Color("#303e55"), Color("#526783"), 7, 1)
+	)
+
+	expand_button.add_theme_stylebox_override(
+		"hover",
+		make_style(Color("#405573"), Color("#7292b8"), 7, 1)
+	)
+
+	row.add_child(expand_button)
+
+
+	# =========================================
+	# VÙNG HIỂN THỊ CHI TIẾT
+	# =========================================
+
+	var details_clip = Control.new()
+	details_clip.name = "DetailsClip"
+	details_clip.clip_contents = true
+	details_clip.custom_minimum_size = Vector2(0, 0)
+	details_clip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	details_clip.visible = false
+
+	card_layout.add_child(details_clip)
+
+
+	# Panel chứa nội dung chi tiết
+	var details_panel = PanelContainer.new()
+
+	details_panel.set_anchors_and_offsets_preset(
+		Control.PRESET_TOP_WIDE
+	)
+
+	details_panel.offset_left = 0
+	details_panel.offset_top = 0
+	details_panel.offset_right = 0
+# Để chiều cao tự động theo nội dung
+	details_panel.offset_bottom = 0
+	details_panel.custom_minimum_size = Vector2.ZERO
+
+	details_panel.add_theme_stylebox_override(
+		"panel",
+		make_style(Color("#192536"), Color("#40516d"), 8, 1)
+	)
+
+	details_clip.add_child(details_panel)
+
+
+	# Nội dung tạm thời
+	var detail_margin = MarginContainer.new()
+
+	detail_margin.add_theme_constant_override("margin_left", 16)
+	detail_margin.add_theme_constant_override("margin_right", 16)
+	detail_margin.add_theme_constant_override("margin_top", 12)
+	detail_margin.add_theme_constant_override("margin_bottom", 12)
+
+	details_panel.add_child(detail_margin)
+
+	var detail_content = VBoxContainer.new()
+	detail_content.add_theme_constant_override("separation", 8)
+
+	detail_margin.add_child(detail_content)
+
+	var detail_title = Label.new()
+	detail_title.text = "CHI TIẾT TRẬN ĐẤU"
+	detail_title.add_theme_font_size_override("font_size", 16)
+	detail_title.add_theme_color_override(
+		"font_color",
+		Color("#8fc7ff")
+	)
+
+	detail_content.add_child(detail_title)
+
+	# Khu vực hiển thị thống kê và sự kiện
+	var event_list = VBoxContainer.new()
+	event_list.name = "PieceEventsList"
+	event_list.add_theme_constant_override("separation", 10)
+
+	detail_content.add_child(event_list)
+
+	# =========================================
+	# NÚT THU GỌN Ở GÓC DƯỚI BÊN PHẢI
+	# =========================================
+
+	var collapse_row = HBoxContainer.new()
+	collapse_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail_content.add_child(collapse_row)
+
+	# Đẩy nút về phía bên phải
+	var collapse_spacer = Control.new()
+	collapse_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	collapse_row.add_child(collapse_spacer)
+
+	var collapse_button = Button.new()
+	collapse_button.text = "Thu gọn ↑"
+	collapse_button.custom_minimum_size = Vector2(105, 36)
+
+	collapse_button.add_theme_font_size_override(
+		"font_size", 13
+	)
+
+	collapse_button.add_theme_color_override(
+		"font_color", Color("#d0d9e9")
+	)
+
+	collapse_button.add_theme_stylebox_override(
+		"normal",
+		make_style(
+			Color("#303e55"),
+			Color("#526783"),
+			7,
+			1
+		)
+	)
+
+	collapse_button.add_theme_stylebox_override(
+		"hover",
+		make_style(
+			Color("#405573"),
+			Color("#7292b8"),
+			7,
+			1
+		)
+	)
+
+	collapse_row.add_child(collapse_button)
+
+	# Kết nối chức năng thu gọn Accordion
+	collapse_button.pressed.connect(
+		func():
+			_collapse_match_details()
+	)
+
+	# Kết nối sự kiện mở rộng
+	expand_button.pressed.connect(
+		_toggle_match_details.bind(
+			match_id,
+			details_clip,
+			expand_button,
+			details_panel,
+			event_list
+		)
+	)
+
+
+
+# =========================================
+# TẠO NỘI DUNG CHI TIẾT TRẬN ĐẤU
+# =========================================
+
+
+func _populate_match_details(
+	match_id: int,
+	event_list: VBoxContainer
+) -> void:
+
+	# Xóa nội dung cũ
+	for child in event_list.get_children():
+		event_list.remove_child(child)
+		child.queue_free()
+
+	# Lấy dữ liệu SQLite
+	var events = MatchHistory.load_piece_events(match_id)
+
+	# Khởi tạo thống kê cho cả hai màu
+	var capture_counts = {
+		"BLACK": {
+			"PAWN": 0,
+			"ROOK": 0,
+			"BISHOP": 0,
+			"QUEEN": 0,
+			"KING": 0
+		},
+		"WHITE": {
+			"PAWN": 0,
+			"ROOK": 0,
+			"BISHOP": 0,
+			"QUEEN": 0,
+			"KING": 0
+		}
+	}
+
+	var swap_count := 0
+
+	# Phân loại sự kiện
+	for event in events:
+
+		var event_type = str(event.get(&"event_type", ""))
+		var actor_side = str(event.get(&"actor_side", ""))
+		var removed_piece = str(
+			event.get(&"removed_piece_type", "")
+		)
+
+		if event_type == "RESERVE_SWAP":
+			swap_count += 1
+			continue
+
+		if event_type != "CAPTURE":
+			continue
+
+		# actor_side là bên thực hiện ăn quân.
+		# Màu quân bị ăn là màu đối thủ.
+		var victim_side = (
+			"BLACK" if actor_side == "WHITE" else "WHITE"
+		)
+
+		if actor_side not in ["WHITE", "BLACK"]:
+			continue
+
+		var side_counts: Dictionary = capture_counts[victim_side]
+
+		if side_counts.has(removed_piece):
+			side_counts[removed_piece] += 1
+			capture_counts[victim_side] = side_counts
+
+	# =====================================
+	# TIÊU ĐỀ THỐNG KÊ
+	# =====================================
+
+	var summary_title = Label.new()
+
+	summary_title.text = (
+        "THỐNG KÊ QUÂN BỊ ĂN"
+		if _is_vietnamese()
+		else "CAPTURED PIECE STATISTICS"
+	)
+
+	summary_title.add_theme_font_size_override("font_size", 16)
+	summary_title.add_theme_color_override(
+		"font_color", Color("#8fc7ff")
+	)
+
+	event_list.add_child(summary_title)
+
+	# =====================================
+	# QUÂN ĐEN BỊ ĂN
+	# =====================================
+
+	_add_capture_piece_section(
+		event_list,
+		"BLACK",
+		capture_counts["BLACK"]
+	)
+
+	# =====================================
+	# QUÂN TRẮNG BỊ ĂN
+	# =====================================
+
+	_add_capture_piece_section(
+		event_list,
+		"WHITE",
+		capture_counts["WHITE"]
+	)
+
+	event_list.add_child(HSeparator.new())
+
+	# =====================================
+	# THỐNG KÊ QUÂN DỰ BỊ
+	# =====================================
+
+	var swap_label = Label.new()
+
+	swap_label.text = (
+		("SỐ LẦN THAY QUÂN DỰ BỊ: %d" % swap_count)
+		if _is_vietnamese()
+		else ("RESERVE SWAPS: %d" % swap_count)
+	)
+
+	swap_label.add_theme_font_size_override("font_size", 14)
+	swap_label.add_theme_color_override(
+		"font_color", Color("#8fc7ff")
+	)
+
+	event_list.add_child(swap_label)
+
+	event_list.add_child(HSeparator.new())
+
+	# =====================================
+	# CHI TIẾT TỪNG SỰ KIỆN
+	# =====================================
+
+	var events_title = Label.new()
+
+	events_title.text = (
+        "CHI TIẾT SỰ KIỆN"
+		if _is_vietnamese()
+		else "EVENT DETAILS"
+	)
+
+	events_title.add_theme_font_size_override("font_size", 15)
+	events_title.add_theme_color_override(
+		"font_color", Color("#8fc7ff")
+	)
+
+	event_list.add_child(events_title)
+
+	if events.is_empty():
+
+		var empty_label = Label.new()
+
+		empty_label.text = (
+            "Trận đấu chưa có dữ liệu quân cờ."
+			if _is_vietnamese()
+			else "No piece event data available."
+		)
+
+		empty_label.add_theme_color_override(
+			"font_color", Color("#aab7ce")
+		)
+
+		event_list.add_child(empty_label)
+		return
+
+	for i in range(events.size()):
+
+		_create_piece_event_row(
+			event_list,
+			events[i],
+			i + 1
+		)
+
+
+func _add_capture_piece_section(
+	parent: VBoxContainer,
+	piece_side: String,
+	piece_counts: Dictionary
+) -> void:
+
+	var section = VBoxContainer.new()
+	section.add_theme_constant_override("separation", 6)
+
+	parent.add_child(section)
+
+	# Tiêu đề màu quân
+	var title = Label.new()
+
+	if _is_vietnamese():
+		title.text = (
+            "QUÂN ĐEN BỊ ĂN"
+			if piece_side == "BLACK"
+			else "QUÂN TRẮNG BỊ ĂN"
+		)
+	else:
+		title.text = (
+            "BLACK PIECES CAPTURED"
+			if piece_side == "BLACK"
+			else "WHITE PIECES CAPTURED"
+		)
+
+	title.add_theme_font_size_override("font_size", 13)
+	title.add_theme_color_override(
+		"font_color", Color("#aab7ce")
+	)
+
+	section.add_child(title)
+
+	# Hàng chứa 5 loại quân
+	var piece_row = HBoxContainer.new()
+
+	piece_row.add_theme_constant_override("separation", 8)
+	piece_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	section.add_child(piece_row)
+
+	var piece_types = [
+		"PAWN",
+		"ROOK",
+		"BISHOP",
+		"QUEEN",
+        "KING"
+	]
+
+	for piece_type in piece_types:
+
+		var count = int(piece_counts.get(piece_type, 0))
+
+		# Khung từng quân
+		var cell = PanelContainer.new()
+
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.custom_minimum_size = Vector2(48, 64)
+
+		cell.add_theme_stylebox_override(
+			"panel",
+			make_style(
+				Color("#25344a"),
+				Color("#40516d"),
+				7,
+				1
+			)
+		)
+
+		piece_row.add_child(cell)
+
+		# Nội dung khung
+		var cell_content = VBoxContainer.new()
+
+		cell_content.alignment = BoxContainer.ALIGNMENT_CENTER
+		cell_content.add_theme_constant_override("separation", 2)
+
+		cell.add_child(cell_content)
+
+		# Texture quân cờ
+		var piece_icon = TextureRect.new()
+
+		piece_icon.texture = _create_piece_atlas_texture(
+			piece_side,
+			piece_type
+		)
+
+		piece_icon.custom_minimum_size = Vector2(36, 36)
+
+		piece_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		piece_icon.stretch_mode = (
+			TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		)
+
+		piece_icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+
+		piece_icon.tooltip_text = (
+			"%s %s: %d" % [
+				_get_piece_display_name(piece_type),
+				_get_side_display_name(piece_side),
+				count
+			]
+		)
+
+		cell_content.add_child(piece_icon)
+
+		# Số lượng quân bị ăn
+		var count_label = Label.new()
+
+		count_label.text = str(count)
+
+		count_label.horizontal_alignment = (
+			HORIZONTAL_ALIGNMENT_CENTER
+		)
+
+		count_label.add_theme_font_size_override("font_size", 15)
+
+		count_label.add_theme_color_override(
+			"font_color", Color("#f1f5ff")
+		)
+
+		cell_content.add_child(count_label)
+
+
+func _create_piece_atlas_texture(
+	piece_side: String,
+	piece_type: String
+) -> AtlasTexture:
+
+	# Xác định màu quân
+	var color_enum: int
+
+	if piece_side == "BLACK":
+		color_enum = Globals.COLORS.BLACK
+	else:
+		color_enum = Globals.COLORS.WHITE
+
+	# Xác định loại quân
+	var type_enum: int
+
+	match piece_type:
+		"PAWN":
+			type_enum = Globals.PIECE_TYPES.PAWN
+		"ROOK":
+			type_enum = Globals.PIECE_TYPES.ROOK
+		"BISHOP":
+			type_enum = Globals.PIECE_TYPES.BISHOP
+		"QUEEN":
+			type_enum = Globals.PIECE_TYPES.QUEEN
+		"KING":
+			type_enum = Globals.PIECE_TYPES.KING
+		_:
+			return null
+
+	# Lấy tọa độ sprite từ Globals
+	var color_mapping: Dictionary = (
+		Globals.SPRITE_MAPPING.get(color_enum, {})
+	)
+
+	if not color_mapping.has(type_enum):
+		return null
+
+	var region_pos: Vector2i = color_mapping[type_enum]
+
+	# Tạo AtlasTexture
+	var atlas_texture = AtlasTexture.new()
+
+	atlas_texture.atlas = CHESS_SPRITE_SHEET
+
+	atlas_texture.region = Rect2(
+		region_pos.x * PIECE_SPRITE_SIZE,
+		region_pos.y * PIECE_SPRITE_SIZE,
+		PIECE_SPRITE_SIZE,
+		PIECE_SPRITE_SIZE
+	)
+
+	return atlas_texture
+
+
+# =========================================
+# HIỂN THỊ MỘT SỰ KIỆN QUÂN CỜ
+# =========================================
+
+func _create_piece_event_row(
+	parent: VBoxContainer,
+	event: Dictionary,
+	event_number: int
+) -> void:
+
+	var event_type = str(
+		event.get(&"event_type", "")
+	)
+
+	var actor_side = str(
+		event.get(&"actor_side", "")
+	)
+
+	var removed_piece = str(
+		event.get(&"removed_piece_type", "")
+	)
+
+	var reserve_piece = str(
+		event.get(&"reserve_piece_type", "")
+	)
+
+	var event_panel = PanelContainer.new()
+
+	event_panel.add_theme_stylebox_override(
+		"panel",
+		make_style(
+			Color("#202d40"),
+			Color("#354b65"),
+			7,
+			1
+		)
+	)
+
+	parent.add_child(event_panel)
+
+	var row = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+
+	event_panel.add_child(row)
+
+	# Số thứ tự
+	var number_label = Label.new()
+	number_label.text = "%02d" % event_number
+
+	number_label.add_theme_color_override(
+		"font_color", Color("#9baac4")
+	)
+
+	row.add_child(number_label)
+
+	# Loại sự kiện
+	var type_label = Label.new()
+
+	if event_type == "CAPTURE":
+
+		type_label.text = (
+			"ĂN QUÂN" if _is_vietnamese() else "CAPTURE"
+		)
+
+		type_label.add_theme_color_override(
+			"font_color", Color("#8fe0b0")
+		)
+
+	elif event_type == "RESERVE_SWAP":
+
+		type_label.text = (
+			"THAY DỰ BỊ" if _is_vietnamese() else "RESERVE"
+		)
+
+		type_label.add_theme_color_override(
+			"font_color", Color("#8fc7ff")
+		)
+
+	type_label.custom_minimum_size.x = 90
+
+	row.add_child(type_label)
+
+	# Nội dung sự kiện
+	var description = Label.new()
+
+	description.text = _get_piece_event_description(
+		event_type,
+		actor_side,
+		removed_piece,
+		reserve_piece
+	)
+
+	description.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+	description.add_theme_color_override(
+		"font_color", Color("#d0d9e9")
+	)
+
+	row.add_child(description)
+
+
+# =========================================
+# TẠO MÔ TẢ SỰ KIỆN
+# =========================================
+
+func _get_piece_event_description(
+	event_type: String,
+	actor_side: String,
+	removed_piece: String,
+	reserve_piece: String
+) -> String:
+
+	var actor = _get_side_display_name(actor_side)
+
+	var piece = _get_piece_display_name(
+		removed_piece
+	)
+
+	if event_type == "CAPTURE":
+
+		var opponent_side = (
+			"BLACK" if actor_side == "WHITE" else "WHITE"
+		)
+
+		var opponent = _get_side_display_name(
+			opponent_side
+		)
+
+		if _is_vietnamese():
+			return "%s ăn %s %s" % [
+				actor,
+				piece,
+				opponent
+			]
+
+		return "%s captured %s %s" % [
+			actor,
+			opponent,
+			piece
+		]
+
+	elif event_type == "RESERVE_SWAP":
+
+		var reserve = _get_piece_display_name(
+			reserve_piece
+		)
+
+		if _is_vietnamese():
+			return "%s thay %s bằng %s" % [
+				actor,
+				piece,
+				reserve
+			]
+
+		return "%s replaced %s with %s" % [
+			actor,
+			piece,
+			reserve
+		]
+
+	return event_type
+
+
+# =========================================
+# TÊN QUÂN CỜ VÀ BÊN CHƠI
+# =========================================
+
+func _get_piece_display_name(piece_type: String) -> String:
+
+	var pieces_vi = {
+		"PAWN": "Tốt",
+		"ROOK": "Xe",
+		"BISHOP": "Tượng",
+		"QUEEN": "Hậu",
+		"KING": "Vua"
+	}
+
+	var pieces_en = {
+		"PAWN": "Pawn",
+		"ROOK": "Rook",
+		"BISHOP": "Bishop",
+		"QUEEN": "Queen",
+		"KING": "King"
+	}
+
+	var piece_key = piece_type.to_upper()
+
+	if _is_vietnamese():
+		return str(pieces_vi.get(piece_key, piece_type))
+
+	return str(pieces_en.get(piece_key, piece_type))
+
+
+func _get_side_display_name(side: String) -> String:
+
+	if _is_vietnamese():
+		return "Trắng" if side == "WHITE" else "Đen"
+
+	return "White" if side == "WHITE" else "Black"
+
+
+func _is_vietnamese() -> bool:
+
+	return TranslationServer.get_locale().to_lower().begins_with("vi")
+
+
+# =========================================
+# TẠO Ô THỐNG KÊ
+# =========================================
+
+func _add_stat_box(
+	parent: HBoxContainer,
+	caption: String,
+	value: int
+) -> void:
+
+	var panel = PanelContainer.new()
+
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	panel.add_theme_stylebox_override(
+		"panel",
+		make_style(
+			Color("#25344a"),
+			Color("#40516d"),
+			7,
+			1
+		)
+	)
+
+	parent.add_child(panel)
+
+	var content = VBoxContainer.new()
+	content.add_theme_constant_override("separation", 3)
+
+	panel.add_child(content)
+
+	var value_label = Label.new()
+	value_label.text = str(value)
+
+	value_label.add_theme_font_size_override(
+		"font_size", 22
+	)
+
+	value_label.add_theme_color_override(
+		"font_color", Color("#f1f5ff")
+	)
+
+	content.add_child(value_label)
+
+	var caption_label = Label.new()
+	caption_label.text = caption
+	caption_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+	caption_label.add_theme_font_size_override(
+		"font_size", 12
+	)
+
+	caption_label.add_theme_color_override(
+		"font_color", Color("#aab7ce")
+	)
+
+	content.add_child(caption_label)
+
+
+# =========================================
+# ACCORDION
+# =========================================
+
+
+# =========================================
+# ACCORDION - MỞ RỘNG CHI TIẾT TRẬN ĐẤU
+# =========================================
+
+
+# =========================================
+# ACCORDION - MỞ RỘNG CHI TIẾT TRẬN ĐẤU
+# =========================================
+
+func _toggle_match_details(
+	match_id: int,
+	details_clip: Control,
+	toggle_button: Button,
+	details_panel: PanelContainer,
+	event_list: VBoxContainer
+) -> void:
+
+	# Nếu đang mở chính trận này thì thu gọn
+	if expanded_match_id == match_id:
+		_collapse_match_details()
+		return
+
+	# Đóng Accordion trước đó
+	if expanded_detail_clip != null:
+		_collapse_match_details(false)
+
+	# Đăng ký Accordion đang mở
+	expanded_match_id = match_id
+	expanded_detail_clip = details_clip
+	expanded_toggle_button = toggle_button
+
+	# Reset kích thước cũ
+	details_panel.custom_minimum_size.y = 0
+	details_panel.offset_bottom = 0
+
+	details_clip.custom_minimum_size.y = 0
+	details_clip.visible = true
+
+	toggle_button.text = "⌃"
+
+	# Tạo nội dung dựa trên dữ liệu SQLite
+	_populate_match_details(match_id, event_list)
+
+	# Chờ Godot hoàn thành việc bố trí các Control
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	# Kiểm tra Accordion vẫn đang được mở
+	if not is_instance_valid(details_clip):
+		return
+
+	if expanded_match_id != match_id:
+		return
+
+	# Lấy chiều cao tối thiểu thực tế
+	var content_size = details_panel.get_combined_minimum_size()
+
+	var target_height = maxf(
+		ceilf(content_size.y),
+		110.0
+	)
+
+	# Đặt chiều cao thực tế cho Panel
+	details_panel.offset_bottom = target_height
+
+	print(
+		"Accordion Match #", match_id,
+		" | Content height: ", content_size.y,
+		" | Target height: ", target_height
+	)
+
+	# Tạo hiệu ứng mở rộng
+	accordion_tween = create_tween()
+
+	accordion_tween.tween_property(
+		details_clip,
+		"custom_minimum_size:y",
+		target_height,
+		0.22
+	).set_trans(
+		Tween.TRANS_CUBIC
+	).set_ease(
+		Tween.EASE_OUT
+	)
+
+func _collapse_match_details(animated: bool = true) -> void:
+
+	if expanded_detail_clip == null:
+		return
+
+	if not is_instance_valid(expanded_detail_clip):
+		expanded_detail_clip = null
+		expanded_toggle_button = null
+		expanded_match_id = -1
+		return
+
+	var old_clip = expanded_detail_clip
+	var old_button = expanded_toggle_button
+
+	if accordion_tween != null and accordion_tween.is_running():
+		accordion_tween.kill()
+
+	expanded_detail_clip = null
+	expanded_toggle_button = null
+	expanded_match_id = -1
+
+	if not animated:
+		old_clip.custom_minimum_size.y = 0
+		old_clip.hide()
+
+		if is_instance_valid(old_button):
+			old_button.text = "⌄"
+
+		return
+
+	accordion_tween = create_tween()
+
+	accordion_tween.tween_property(
+		old_clip,
+		"custom_minimum_size:y",
+		0.0,
+		0.18
+	).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+
+	accordion_tween.tween_callback(
+		func():
+			if is_instance_valid(old_clip):
+				old_clip.hide()
+
+			if is_instance_valid(old_button):
+				old_button.text = "⌄"
+	)
 
 
 # =====================================================

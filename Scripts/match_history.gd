@@ -9,7 +9,7 @@ const DATABASE_VERSION = 1
 
 var db: SQLite = null
 var storage_ready := false
-
+var last_saved_match_id: int = -1
 
 # SQL thêm một trận đấu.
 # match_id = NULL: SQLite tự động cấp ID mới.
@@ -78,6 +78,37 @@ func initialize_database() -> void:
 		db.close_db()
 		db = null
 		return
+
+# Bật hỗ trợ khóa ngoại
+	if not db.query("PRAGMA foreign_keys = ON;"):
+		push_error("Không thể bật khóa ngoại: " + db.error_message)
+		db.close_db()
+		db = null
+		return
+
+	# Tạo bảng lưu sự kiện quân cờ
+	var create_piece_events_sql = """
+	CREATE TABLE IF NOT EXISTS match_piece_events (
+	    event_id INTEGER PRIMARY KEY AUTOINCREMENT,
+	    match_id INTEGER NOT NULL,
+	    event_type TEXT NOT NULL,
+	    actor_side TEXT NOT NULL,
+	    removed_piece_type TEXT,
+	    reserve_piece_type TEXT,
+
+	    FOREIGN KEY (match_id)
+	        REFERENCES matches(match_id)
+	        ON DELETE CASCADE
+	);
+	"""
+
+	if not db.query(create_piece_events_sql):
+		push_error("Không thể tạo bảng match_piece_events: " + db.error_message)
+		db.close_db()
+		db = null
+		return
+
+	print("Đã tạo bảng match_piece_events!")
 
 	# Chuyển dữ liệu JSON cũ sang SQLite
 	if not migrate_legacy_history():
@@ -250,20 +281,81 @@ func insert_match_record(
 func save_match(match_data: Dictionary) -> bool:
 
 	if not storage_ready or db == null:
-		push_error("Database chưa sẵn sàng để lưu trận đấu!")
+		push_error("Database chưa sẵn sàng!")
 		return false
 
-	# Không truyền ID cũ.
-	# SQLite sẽ tự động tạo ID mới.
-	if insert_match_record(match_data, false):
-		print(
-			"✅ Đã lưu trận đấu. ID: ",
-			db.last_insert_rowid
+	last_saved_match_id = -1
+
+	if not insert_match_record(match_data, false):
+		push_error("Không thể lưu trận đấu: " + db.error_message)
+		return false
+
+	# Lấy ID bằng câu lệnh SQL
+	if not db.query(
+        "SELECT last_insert_rowid() AS match_id;"
+	):
+		push_error("Không thể truy vấn ID trận đấu!")
+		return true
+
+	var result = db.query_result
+
+	if result.is_empty():
+		push_error("Không tìm thấy ID trận đấu vừa lưu!")
+		return true
+
+	last_saved_match_id = int(
+		result[0].get(&"match_id", -1)
+	)
+
+	if last_saved_match_id <= 0:
+		push_error(
+            "ID trận đấu không hợp lệ: "
+			+ str(last_saved_match_id)
 		)
 		return true
 
-	push_error("Không thể lưu trận đấu: " + db.error_message)
-	return false
+	print(
+		"✅ Đã lưu trận đấu. ID: ",
+		last_saved_match_id
+	)
+
+	return true
+
+# =========================================
+# ĐỌC CHI TIẾT SỰ KIỆN QUÂN CỜ
+# =========================================
+
+func load_piece_events(match_id: int) -> Array:
+
+	if not storage_ready or db == null:
+		push_error("Database chưa sẵn sàng!")
+		return []
+
+	var sql = """
+    SELECT
+        event_id,
+        match_id,
+        event_type,
+        actor_side,
+        removed_piece_type,
+        reserve_piece_type
+    FROM match_piece_events
+    WHERE match_id = :match_id
+    ORDER BY event_id ASC;
+    """
+
+	var bindings = {
+		"match_id": match_id
+	}
+
+	if not db.query_with_named_bindings(sql, bindings):
+		push_error(
+            "Không thể đọc sự kiện quân cờ: "
+			+ db.error_message
+		)
+		return []
+
+	return db.query_result.duplicate(true)
 
 
 # =========================================
@@ -377,6 +469,129 @@ func clear_history() -> bool:
 
 	print("Đã xóa toàn bộ lịch sử đấu trong SQLite!")
 	return true
+
+# =========================================
+# LƯU SỰ KIỆN QUÂN CỜ
+# =========================================
+
+func insert_piece_event_record(
+	match_id: int,
+	event_data: Dictionary
+) -> bool:
+
+	if not storage_ready or db == null:
+		push_error("Database chưa sẵn sàng!")
+		return false
+
+	if match_id <= 0:
+		push_error("Match ID không hợp lệ!")
+		return false
+
+	var event_type = str(event_data.get("event_type", ""))
+	var actor_side = str(event_data.get("actor_side", ""))
+
+	if event_type not in ["CAPTURE", "RESERVE_SWAP"]:
+		push_error("Loại sự kiện không hợp lệ!")
+		return false
+
+	if actor_side not in ["WHITE", "BLACK"]:
+		push_error("Bên thực hiện không hợp lệ!")
+		return false
+
+	var removed_piece = event_data.get(
+		"removed_piece_type",
+		null
+	)
+
+	var reserve_piece = event_data.get(
+		"reserve_piece_type",
+		null
+	)
+
+	if removed_piece == null or str(removed_piece).is_empty():
+		push_error("Thiếu thông tin quân cờ bị loại!")
+		return false
+
+	if event_type == "RESERVE_SWAP":
+		if reserve_piece == null or str(reserve_piece).is_empty():
+			push_error("Thiếu thông tin quân dự bị!")
+			return false
+
+	var sql = """
+    INSERT INTO match_piece_events (
+        match_id,
+        event_type,
+        actor_side,
+        removed_piece_type,
+        reserve_piece_type
+    )
+    VALUES (
+        :match_id,
+        :event_type,
+        :actor_side,
+        :removed_piece_type,
+        :reserve_piece_type
+    );
+    """
+
+	var bindings = {
+		"match_id": match_id,
+		"event_type": event_type,
+		"actor_side": actor_side,
+		"removed_piece_type": removed_piece,
+		"reserve_piece_type": reserve_piece
+	}
+
+	if not db.query_with_named_bindings(sql, bindings):
+		push_error(
+            "Không thể lưu sự kiện quân cờ: "
+			+ db.error_message
+		)
+		return false
+
+	return true
+
+# =========================================
+# KIỂM TRA SỰ KIỆN QUÂN CỜ
+# =========================================
+
+func debug_print_piece_events(match_id: int) -> void:
+
+	if not storage_ready or db == null:
+		push_error("Database chưa sẵn sàng!")
+		return
+
+	var sql = """
+    SELECT
+        event_id,
+        match_id,
+        event_type,
+        actor_side,
+        removed_piece_type,
+        reserve_piece_type
+    FROM match_piece_events
+    WHERE match_id = :match_id
+    ORDER BY event_id ASC;
+    """
+
+	var bindings = {
+		"match_id": match_id
+	}
+
+	if not db.query_with_named_bindings(sql, bindings):
+		push_error("Truy vấn thất bại: " + db.error_message)
+		return
+
+	print("========== PIECE EVENTS ==========")
+	print("MATCH ID: ", match_id)
+
+	if db.query_result.is_empty():
+		print("Không tìm thấy sự kiện nào!")
+	else:
+		for event in db.query_result:
+			print(event)
+
+	print("==================================")
 
 # =========================================
 # ĐÓNG DATABASE KHI THOÁT GAME

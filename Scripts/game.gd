@@ -586,6 +586,24 @@ func game_over(winner):
 
 	if MatchHistory.save_match(match_data):
 		print("✅ Đã lưu lịch sử ván đấu!")
+
+		# Lấy ID thực tế vừa được SQLite tạo
+		var saved_match_id = MatchHistory.last_saved_match_id
+
+		if saved_match_id > 0:
+			for event_data in board.pending_piece_events:
+				var success = MatchHistory.insert_piece_event_record(
+					saved_match_id,
+					event_data
+				)
+
+				if not success:
+					push_warning("Không thể lưu sự kiện quân cờ!")
+				# Kiểm tra dữ liệu thực tế trong SQLite
+			MatchHistory.debug_print_piece_events(saved_match_id)
+		# Xóa dữ liệu tạm sau khi xử lý
+		board.pending_piece_events.clear()
+
 	else:
 		push_warning("Không thể lưu lịch sử ván đấu!")
 	board.clear_highlight_cells()
