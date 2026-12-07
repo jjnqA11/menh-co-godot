@@ -52,6 +52,18 @@ extends Node2D
 @onready var pve_lose_restart = $UI/GameOver/GameOverContent/PvEWhiteLose/MainContainer/ButtonContainer/RestartButton
 @onready var pve_lose_menu = $UI/GameOver/GameOverContent/PvEWhiteLose/MainContainer/ButtonContainer/BakcToMenuButton
 
+@onready var player1_score_label: Label = $UI/InfoPanel/Player1/PlayerInfo/ScorePoints
+@onready var player2_score_label: Label = $UI/InfoPanel2/Player2/PlayerInfo/ScorePoints
+
+@onready var pvp_white_score_label: Label = $UI/GameOver/GameOverContent/PvPWhiteWin/MainContainer/FinalScoreLabel
+@onready var pvp_black_score_label: Label = $UI/GameOver/GameOverContent/PvPBlackWin/MainContainer/FinalScoreLabel
+@onready var pve_white_win_score_label: Label = $UI/GameOver/GameOverContent/PvEWhiteWin/MainContainer/FinalScoreLabel
+@onready var pve_white_lose_score_label: Label = $UI/GameOver/GameOverContent/PvEWhiteLose/MainContainer/FinalScoreLabel
+
+@onready var top5_entry_container: VBoxContainer = $UI/GameOver/GameOverContent/PvEWhiteWin/MainContainer/Top5EntryContainer
+@onready var top5_message_label: Label = $UI/GameOver/GameOverContent/PvEWhiteWin/MainContainer/Top5EntryContainer/Top5MessageLabel
+@onready var player_name_input: LineEdit = $UI/GameOver/GameOverContent/PvEWhiteWin/MainContainer/Top5EntryContainer/PlayerNameInput
+@onready var save_name_button: Button = $UI/GameOver/GameOverContent/PvEWhiteWin/MainContainer/Top5EntryContainer/SaveNameButton
 var has_moved_this_turn: bool = false
 var has_swapped_this_turn = false
 var first_roll: bool = true
@@ -66,11 +78,46 @@ var timeout_errors = {
 	Globals.COLORS.WHITE: 0
 }
 
+var top5_entry_saved: bool = false
+
+# Điểm thưởng khi bắt quân
+const SCORE_PAWN = 10
+const SCORE_BISHOP = 30
+const SCORE_ROOK = 50
+const SCORE_QUEEN = 90
+
+# Điểm thưởng khi di chuyển
+const SCORE_MOVE = 2
+
+# Điểm thưởng và điểm phạt
+const SCORE_WIN_BONUS = 100
+const SCORE_ERROR_PENALTY = 10
+
+# Tổng điểm bắt quân của từng bên
+var capture_scores = {
+	Globals.COLORS.WHITE: 0,
+	Globals.COLORS.BLACK: 0
+}
+
+# Tổng điểm di chuyển của từng bên
+var move_scores = {
+	Globals.COLORS.WHITE: 0,
+	Globals.COLORS.BLACK: 0
+}
+
+var game_winner: int = -1
+
+# Trạng thái đủ điều kiện ghi danh Top 5
+var can_enter_top5: bool = false
+
+# Điểm đang chờ ghi danh
+var pending_top5_score: int = 0
+
 func _ready():
 	print("🎮 Chế độ chơi: ", Globals.player_2_type)
 	print("🤖 Độ khó Bot: ", Globals.ai_difficulty)
 	board.game_handle = self
-	
+	board.piece_captured.connect(_on_board_piece_captured)
 	timer.timer_finished.connect(_on_timer_finished)
 	
 	roll_button.pressed.connect(_on_roll_button_pressed.bind(Globals.COLORS.WHITE))
@@ -81,9 +128,9 @@ func _ready():
 	update_player_buttons()
 	update_time_status()
 	update_visible_player()
-	
-	player1_movement_points.text = "Điểm: 0"
-	player2_movement_points.text = "Điểm: 0"
+	update_score_ui()
+	player1_movement_points.text = "Di chuyển: 0"
+	player2_movement_points.text = "Di chuyển: 0"
 	
 	player1_error_points.text = "Lỗi: 0"
 	player2_error_points.text = "Lỗi: 0"
@@ -101,6 +148,11 @@ func _ready():
 	pve_lose_menu.pressed.connect(back_to_menu)
 	#board.piece_captured.connect(%CapturedPanel.add_capture)
 	%ModeLabel.text = get_mode_text()
+	
+	if not save_name_button.pressed.is_connected(_on_save_name_button_pressed):
+		save_name_button.pressed.connect(
+			_on_save_name_button_pressed
+		)
 	
 func _on_roll_button_pressed(_player):
 	
@@ -370,10 +422,10 @@ func hide_status_notification(player):
 
 func update_movement_points_ui(player):
 	if player == Globals.COLORS.WHITE:
-		player1_movement_points.text = "Điểm: " + str(dice.remaining_points)
+		player1_movement_points.text = "Di chuyển: " + str(dice.remaining_points)
 		player1_error_points.text = "Lỗi: " + str(timeout_errors[player]) 
 	else:
-		player2_movement_points.text = "Điểm: " + str(dice.remaining_points)
+		player2_movement_points.text = "Di chuyển: " + str(dice.remaining_points)
 		player2_error_points.text = "Lỗi: " + str(timeout_errors[player])
 
 
@@ -475,7 +527,8 @@ func check_action_error():
 		return
 
 	timeout_errors[current_player] += 1
-
+	update_score_ui()
+	
 	print("⚠️ ", current_player, " không thực hiện hành động!")
 	print("Số lỗi: ", timeout_errors[current_player])
 	
@@ -556,7 +609,45 @@ func finish_bot_turn():
 func game_over(winner):
 	print("🔥 GAME OVER! Người thắng: ", winner)
 
+	if game_ended:
+		return
+
 	game_ended = true
+	game_winner = winner
+
+	update_score_ui()
+
+	# =========================================
+	# KIỂM TRA ĐIỀU KIỆN THAM GIA TOP 5
+	# =========================================
+
+	can_enter_top5 = false
+	pending_top5_score = 0
+
+	# Chỉ xét người chơi thắng trong chế độ PvE
+	if (
+		Globals.player_2_type == Globals.PLAYER_2_TYPE.AI
+		and winner == Globals.COLORS.WHITE
+	):
+
+		pending_top5_score = calculate_player_score(
+			Globals.COLORS.WHITE
+		)
+
+		can_enter_top5 = MatchHistory.is_top5_eligible(
+			pending_top5_score
+		)
+
+		if can_enter_top5:
+			print("🏆 Người chơi đủ điều kiện vào Top 5!")
+			print("Điểm ghi danh: ", pending_top5_score)
+		else:
+			print("❌ Điểm số chưa đủ điều kiện vào Top 5.")
+
+	else:
+		print("Không xét Top 5 cho ván đấu này.")
+	
+	update_game_over_scores(winner)
 	timer.stop()
 		# =========================
 	# LƯU LỊCH SỬ VÁN ĐẤU
@@ -630,7 +721,14 @@ func game_over(winner):
 			pvp_white_win.show()
 		else:
 			pvp_black_win.show()
+	# Điều chỉnh kích thước Game Over
+	var show_top5_form = (
+		Globals.player_2_type == Globals.PLAYER_2_TYPE.AI
+		and winner == Globals.COLORS.WHITE
+		and can_enter_top5
+	)
 
+	update_game_over_panel_size(show_top5_form)
 	game_over_animation.play("GameOverAppear")
 	get_tree().paused = true
 
@@ -651,3 +749,344 @@ func get_mode_text() -> String:
 		return "Chế độ: Người vs Người"
 	var names := ["Dễ", "Trung bình", "Khó", "Insane", "Extreme"]
 	return "Chế độ: Người vs Máy - " + names[Globals.ai_difficulty]
+
+func get_capture_points(piece_type: int) -> int:
+	match piece_type:
+		Globals.PIECE_TYPES.PAWN:
+			return SCORE_PAWN
+
+		Globals.PIECE_TYPES.BISHOP:
+			return SCORE_BISHOP
+
+		Globals.PIECE_TYPES.ROOK:
+			return SCORE_ROOK
+
+		Globals.PIECE_TYPES.QUEEN:
+			return SCORE_QUEEN
+
+		Globals.PIECE_TYPES.KING:
+			return 0
+
+	return 0
+
+func get_move_points(move_distance: int) -> int:
+	return move_distance * SCORE_MOVE
+
+func add_move_score(
+	piece_color: int,
+	move_distance: int
+) -> void:
+
+	# Không cộng điểm cho Bot trong chế độ PvE
+	if (
+		Globals.player_2_type == Globals.PLAYER_2_TYPE.AI
+		and piece_color == Globals.COLORS.BLACK
+	):
+		return
+
+	if move_distance <= 0:
+		return
+
+	var points = get_move_points(move_distance)
+
+	move_scores[piece_color] += points
+
+	print(
+		"Bên ",
+		piece_color,
+		" nhận được ",
+		points,
+		" điểm di chuyển"
+	)
+
+	update_score_ui()
+
+func _on_board_piece_captured(
+	captured_color: int,
+	piece_type: int
+) -> void:
+
+	# Xác định bên thực hiện bắt quân
+	var scorer_color = (
+		Globals.COLORS.WHITE
+		if captured_color == Globals.COLORS.BLACK
+		else Globals.COLORS.BLACK
+	)
+
+	# Không tính điểm cho Bot trong chế độ PvE
+	if (
+		Globals.player_2_type == Globals.PLAYER_2_TYPE.AI
+		and scorer_color == Globals.COLORS.BLACK
+	):
+		return
+
+	var points = get_capture_points(piece_type)
+
+	capture_scores[scorer_color] += points
+
+	print("Người bắt quân nhận được: ", points, " điểm")
+
+	update_score_ui()
+
+func _on_board_piece_moved(
+	piece_color: int,
+	from_cell: Vector2i,
+	to_cell: Vector2i
+) -> void:
+
+	# Không tính điểm cho Bot trong chế độ PvE
+	if (
+		Globals.player_2_type == Globals.PLAYER_2_TYPE.AI
+		and piece_color == Globals.COLORS.BLACK
+	):
+		return
+
+	var move_distance = maxi(
+		absi(to_cell.x - from_cell.x),
+		absi(to_cell.y - from_cell.y)
+	)
+
+	var points = get_move_points(move_distance)
+
+	move_scores[piece_color] += points
+
+	print("Điểm di chuyển nhận được: ", points)
+
+	update_score_ui()
+
+func calculate_player_score(player_color: int) -> int:
+
+	# Không tính điểm cho Bot
+	if (
+		Globals.player_2_type == Globals.PLAYER_2_TYPE.AI
+		and player_color == Globals.COLORS.BLACK
+	):
+		return 0
+
+	var score = (
+		capture_scores[player_color]
+		+ move_scores[player_color]
+		- timeout_errors[player_color] * SCORE_ERROR_PENALTY
+	)
+
+	# Chỉ cộng thưởng khi ván đấu đã kết thúc
+	if game_ended and player_color == game_winner:
+		score += SCORE_WIN_BONUS
+
+	return maxi(0, score)
+
+
+func update_score_ui() -> void:
+
+	player1_score_label.text = (
+		"Điểm: " + str(calculate_player_score(Globals.COLORS.WHITE))
+	)
+
+	player2_score_label.text = (
+		"Điểm: " + str(calculate_player_score(Globals.COLORS.BLACK))
+	)
+
+func update_game_over_scores(winner: int) -> void:
+
+	# Tính điểm cuối cùng của hai bên
+	var white_score = calculate_player_score(
+		Globals.COLORS.WHITE
+	)
+
+	var black_score = calculate_player_score(
+		Globals.COLORS.BLACK
+	)
+
+	# Cập nhật điểm cho từng giao diện
+	pvp_white_score_label.text = "Điểm: %d" % white_score
+	pvp_black_score_label.text = "Điểm: %d" % black_score
+
+	pve_white_win_score_label.text = "Điểm: %d" % white_score
+	pve_white_lose_score_label.text = "Điểm: %d" % white_score
+
+	print("========== GAME OVER SCORE ==========")
+	print("Điểm Trắng: ", white_score)
+	print("Điểm Đen: ", black_score)
+
+	# Reset trạng thái ghi danh
+	can_enter_top5 = false
+	top5_entry_saved = false
+	pending_top5_score = 0
+
+	# Khôi phục trạng thái các node nhập tên
+	player_name_input.editable = true
+	save_name_button.disabled = false
+	save_name_button.text = "Lưu thành tích"
+
+	# Khôi phục thông báo ban đầu
+	top5_message_label.text = (
+		"Chúc mừng! Bạn đủ điều kiện vào Top 5."
+	)
+
+	top5_message_label.add_theme_color_override(
+		"font_color",
+		Color("#8fc7ff")
+	)
+
+	# Ẩn toàn bộ form trước khi kiểm tra điều kiện
+	top5_entry_container.hide()
+
+	player_name_input.clear()
+
+	# Chỉ xét Top 5 khi người chơi thắng Bot
+	if (
+		Globals.player_2_type == Globals.PLAYER_2_TYPE.AI
+		and winner == Globals.COLORS.WHITE
+	):
+
+		pending_top5_score = white_score
+
+		can_enter_top5 = MatchHistory.is_top5_eligible(
+			pending_top5_score
+		)
+
+		if can_enter_top5:
+			top5_entry_container.show()
+
+			top5_message_label.text = (
+				"Chúc mừng! Bạn đủ điều kiện vào Top 5."
+			)
+
+			print("🏆 Đủ điều kiện ghi danh Top 5!")
+		else:
+			print("Điểm chưa đủ điều kiện Top 5.")
+
+	print("====================================")
+
+func update_game_over_panel_size(show_top5: bool) -> void:
+
+	var target_size = Vector2(420, 300)
+
+	# Nếu hiển thị form Top 5 thì tăng kích thước
+	if show_top5:
+		target_size = Vector2(500, 460)
+
+	# Cập nhật kích thước khung Game Over
+	game_over_content.custom_minimum_size = target_size
+
+	# Giữ Game Over ở chính giữa màn hình
+	game_over_content.offset_left = -target_size.x / 2
+	game_over_content.offset_top = -target_size.y / 2
+	game_over_content.offset_right = target_size.x / 2
+	game_over_content.offset_bottom = target_size.y / 2
+
+	# Cập nhật tâm hiệu ứng Animation
+	game_over_content.pivot_offset = target_size / 2
+
+	# Cập nhật Panel thắng PvE
+	pve_white_win.custom_minimum_size = target_size
+	pve_white_win.pivot_offset = target_size / 2
+
+	# Tạo khoảng đệm bên trong khung xanh
+	var main_container = pve_white_win.get_node(
+		"MainContainer"
+	) as VBoxContainer
+
+	if show_top5:
+		main_container.offset_left = 25
+		main_container.offset_top = 20
+		main_container.offset_right = -25
+		main_container.offset_bottom = -20
+
+		main_container.add_theme_constant_override(
+			"separation", 10
+		)
+	else:
+		main_container.offset_left = 0
+		main_container.offset_top = 0
+		main_container.offset_right = 0
+		main_container.offset_bottom = 0
+
+		main_container.add_theme_constant_override(
+			"separation", 20
+		)
+
+func _on_save_name_button_pressed() -> void:
+
+	# Không cho lưu nhiều lần
+	if top5_entry_saved:
+		return
+
+	# Kiểm tra điều kiện Top 5
+	if not can_enter_top5:
+		top5_message_label.text = (
+			"Bạn không đủ điều kiện ghi danh Top 5."
+		)
+
+		top5_message_label.add_theme_color_override(
+			"font_color",
+			Color("#ff7777")
+		)
+		return
+
+	# Lấy tên người chơi
+	var player_name = player_name_input.text.strip_edges()
+
+	# Không chấp nhận tên trống
+	if player_name.is_empty():
+
+		top5_message_label.text = (
+			"Vui lòng nhập tên người chơi!"
+		)
+
+		top5_message_label.add_theme_color_override(
+			"font_color",
+			Color("#ffd166")
+		)
+
+		player_name_input.grab_focus()
+		return
+
+	# Khóa nút trong lúc xử lý
+	save_name_button.disabled = true
+
+	# Lưu vào SQLite
+	var success = MatchHistory.save_top5_entry(
+		player_name,
+		pending_top5_score
+	)
+
+	if success:
+
+		top5_entry_saved = true
+
+		# Thông báo thành công
+		top5_message_label.text = (
+			"Đã lưu thành tích vào bảng Top 5!"
+		)
+
+		top5_message_label.add_theme_color_override(
+			"font_color",
+			Color("#8fe0b0")
+		)
+
+		# Khóa thông tin sau khi lưu
+		player_name_input.editable = false
+
+		save_name_button.text = "Đã lưu thành tích"
+		save_name_button.disabled = true
+
+		print("🏆 Đã ghi danh Top 5 thành công!")
+		print("Tên: ", player_name)
+		print("Điểm: ", pending_top5_score)
+
+	else:
+
+		# Lưu thất bại
+		save_name_button.disabled = false
+
+		top5_message_label.text = (
+			"Không thể lưu thành tích. Vui lòng thử lại."
+		)
+
+		top5_message_label.add_theme_color_override(
+			"font_color",
+			Color("#ff7777")
+		)
+
+		push_warning("Không thể ghi danh Top 5!")

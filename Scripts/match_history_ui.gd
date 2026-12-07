@@ -28,10 +28,25 @@ const PIECE_SPRITE_SIZE = 34
 var history_theme: Theme
 var dialog_dim_overlay: ColorRect
 
+var top5_list: VBoxContainer
+var top5_count_label: Label
+# Quản lý Accordion Top 5
+var top5_clip: Control
+var top5_body_panel: PanelContainer
+var top5_toggle_button: Button
+
+var top5_tween: Tween
+var top5_expanded: bool = false
+
 func _ready():
 	build_ui()
 	build_dialogs()
+
+	top5_expanded = false
+
+	display_top5()
 	display_history()
+
 	history_theme = Theme.new()
 	history_theme.default_font = VVM_AYU_MINCHO_REGULAR
 	theme = history_theme
@@ -102,6 +117,162 @@ func build_ui():
 	# Nút quay lại
 	back_button.text = tr("BACK_BUTTON")
 	back_button.pressed.connect(_on_back_pressed)
+
+	# =========================================
+	# BẢNG XẾP HẠNG TOP 5
+	# =========================================
+
+	var top5_panel = PanelContainer.new()
+
+	top5_panel.add_theme_stylebox_override(
+		"panel",
+		make_style(
+			Color("#202a3b"),
+			Color("#40516d"),
+			10,
+			1
+		)
+	)
+
+	layout.add_child(top5_panel)
+
+	var top5_margin = MarginContainer.new()
+	top5_margin.add_theme_constant_override("margin_left", 14)
+	top5_margin.add_theme_constant_override("margin_right", 14)
+	top5_margin.add_theme_constant_override("margin_top", 10)
+	top5_margin.add_theme_constant_override("margin_bottom", 10)
+
+	top5_panel.add_child(top5_margin)
+
+	var top5_content = VBoxContainer.new()
+	top5_content.add_theme_constant_override("separation", 7)
+
+	top5_margin.add_child(top5_content)
+
+	# Header Top 5
+	var top5_header = HBoxContainer.new()
+	top5_content.add_child(top5_header)
+
+	var top5_title = Label.new()
+
+	top5_title.text = (
+		"🏆 BẢNG XẾP HẠNG TOP 5"
+		if _is_vietnamese()
+		else "🏆 TOP 5 LEADERBOARD"
+	)
+
+	top5_title.add_theme_font_size_override("font_size", 19)
+	top5_title.add_theme_color_override(
+		"font_color",
+		Color("#f1f5ff")
+	)
+
+	top5_header.add_child(top5_title)
+
+	var top5_spacer = Control.new()
+	top5_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top5_header.add_child(top5_spacer)
+
+	top5_count_label = Label.new()
+	top5_count_label.add_theme_color_override(
+		"font_color",
+		Color("#8fc7ff")
+	)
+
+	top5_header.add_child(top5_count_label)
+	# Nút mở rộng / thu gọn Top 5
+	top5_toggle_button = Button.new()
+
+	top5_toggle_button.text = "⌄"
+	top5_toggle_button.tooltip_text = (
+		"Hiển thị bảng xếp hạng"
+		if _is_vietnamese()
+		else "Show leaderboard"
+	)
+
+	top5_toggle_button.custom_minimum_size = Vector2(42, 34)
+
+	top5_toggle_button.add_theme_font_size_override(
+		"font_size", 20
+	)
+
+	top5_toggle_button.add_theme_stylebox_override(
+		"normal",
+		make_style(
+			Color("#303e55"),
+			Color("#526783"),
+			7,
+			1
+		)
+	)
+
+	top5_toggle_button.add_theme_stylebox_override(
+		"hover",
+		make_style(
+			Color("#405573"),
+			Color("#7292b8"),
+			7,
+			1
+		)
+	)
+
+	top5_toggle_button.pressed.connect(_toggle_top5)
+
+	top5_header.add_child(top5_toggle_button)
+# =========================================
+# VÙNG HIỂN THỊ TOP 5 CÓ THỂ THU GỌN
+# =========================================
+
+	top5_clip = Control.new()
+	top5_clip.name = "Top5Clip"
+	top5_clip.clip_contents = true
+
+	top5_clip.custom_minimum_size = Vector2(0, 0)
+	top5_clip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top5_clip.visible = false
+
+	top5_content.add_child(top5_clip)
+
+	# Panel chứa danh sách thành tích
+	top5_body_panel = PanelContainer.new()
+
+	top5_body_panel.set_anchors_and_offsets_preset(
+		Control.PRESET_TOP_WIDE
+	)
+
+	top5_body_panel.offset_left = 0
+	top5_body_panel.offset_top = 0
+	top5_body_panel.offset_right = 0
+	top5_body_panel.offset_bottom = 0
+
+	top5_body_panel.add_theme_stylebox_override(
+		"panel",
+		make_style(
+			Color("#192536"),
+			Color("#40516d"),
+			8,
+			1
+		)
+	)
+
+	top5_clip.add_child(top5_body_panel)
+
+	# Margin
+	var top5_body_margin = MarginContainer.new()
+
+	top5_body_margin.add_theme_constant_override("margin_left", 8)
+	top5_body_margin.add_theme_constant_override("margin_right", 8)
+	top5_body_margin.add_theme_constant_override("margin_top", 8)
+	top5_body_margin.add_theme_constant_override("margin_bottom", 8)
+
+	top5_body_panel.add_child(top5_body_margin)
+
+	# Danh sách thành tích
+	top5_list = VBoxContainer.new()
+
+	top5_list.add_theme_constant_override("separation", 5)
+
+	top5_body_margin.add_child(top5_list)
 
 	# Đường phân cách
 	var separator = HSeparator.new()
@@ -1405,6 +1576,158 @@ func _show_confirm_dialog(size: Vector2i):
 	dialog_dim_overlay.show()
 	confirm_dialog.popup_centered(size)
 
+func display_top5():
+
+	# Xóa giao diện cũ
+	for child in top5_list.get_children():
+		top5_list.remove_child(child)
+		child.queue_free()
+
+	# Lấy dữ liệu từ SQLite
+	var entries = MatchHistory.load_top5()
+
+	top5_count_label.text = "%d/5" % entries.size()
+
+	# Chưa có thành tích
+	if entries.is_empty():
+
+		var empty_label = Label.new()
+
+		empty_label.text = (
+			"Chưa có thành tích nào."
+			if _is_vietnamese()
+			else "No leaderboard records yet."
+		)
+
+		empty_label.add_theme_color_override(
+			"font_color",
+			Color("#9baac4")
+		)
+
+		top5_list.add_child(empty_label)
+		return
+
+	# Hiển thị từng vị trí
+	for i in range(entries.size()):
+
+		create_top5_row(
+			entries[i],
+			i + 1
+		)
+
+func create_top5_row(
+	entry: Dictionary,
+	rank: int
+) -> void:
+
+	var row_panel = PanelContainer.new()
+
+	row_panel.custom_minimum_size = Vector2(0, 32)
+
+	row_panel.add_theme_stylebox_override(
+		"panel",
+		make_style(
+			Color("#29384d"),
+			Color("#40516d"),
+			6,
+			1
+		)
+	)
+
+	top5_list.add_child(row_panel)
+
+	var row = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+
+	row_panel.add_child(row)
+
+	# Màu thứ hạng
+	var rank_colors = [
+		Color("#f5d36b"),
+		Color("#c7d4e7"),
+		Color("#d9a06c"),
+		Color("#aab7ce"),
+		Color("#aab7ce")
+	]
+
+	# Thứ hạng
+	var rank_label = Label.new()
+
+	rank_label.text = "#%d" % rank
+	rank_label.custom_minimum_size.x = 45
+
+	rank_label.add_theme_color_override(
+		"font_color",
+		rank_colors[rank - 1]
+	)
+
+	rank_label.add_theme_font_size_override(
+		"font_size", 15
+	)
+
+	row.add_child(rank_label)
+
+	# Tên người chơi
+	var name_label = Label.new()
+
+	name_label.text = str(
+		entry.get("player_name", "Unknown")
+	)
+
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	name_label.add_theme_color_override(
+		"font_color",
+		Color("#f1f5ff")
+	)
+
+	row.add_child(name_label)
+
+	# Điểm số
+	var score_label = Label.new()
+
+	var score = int(entry.get("score", 0))
+
+	score_label.text = (
+		"%d điểm" % score
+		if _is_vietnamese()
+		else "%d pts" % score
+	)
+
+	score_label.custom_minimum_size.x = 115
+	score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+	score_label.add_theme_color_override(
+		"font_color",
+		Color("#8fe0b0")
+	)
+
+	score_label.add_theme_font_size_override(
+		"font_size", 15
+	)
+
+	row.add_child(score_label)
+
+	# Ngày đạt thành tích
+	var date_label = Label.new()
+
+	date_label.text = str(
+		entry.get("achieved_at", "")
+	)
+
+	date_label.custom_minimum_size.x = 170
+	date_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+	date_label.add_theme_font_size_override(
+		"font_size", 11
+	)
+
+	date_label.add_theme_color_override(
+		"font_color",
+		Color("#9baac4")
+	)
+
+	row.add_child(date_label)
 
 func _on_delete_cancelled():
 	dialog_dim_overlay.hide()
@@ -1412,9 +1735,98 @@ func _on_delete_cancelled():
 	pending_delete_all = false
 	pending_delete_id = -1
 
+func _toggle_top5() -> void:
+
+	if top5_expanded:
+		_collapse_top5()
+	else:
+		_expand_top5()
+
+func _expand_top5() -> void:
+
+	if top5_tween != null and top5_tween.is_running():
+		top5_tween.kill()
+
+	top5_expanded = true
+
+	top5_clip.visible = true
+	top5_clip.custom_minimum_size.y = 0
+
+	top5_body_panel.offset_bottom = 0
+
+	top5_toggle_button.text = "⌃"
+
+	# Chờ Godot bố trí lại giao diện
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	if not is_instance_valid(top5_clip):
+		return
+
+	if not top5_expanded:
+		return
+
+	# Lấy chiều cao nội dung
+	var content_size = top5_body_panel.get_combined_minimum_size()
+
+	var target_height = maxf(
+		ceilf(content_size.y),
+		40.0
+	)
+
+	top5_body_panel.offset_bottom = target_height
+
+	# Hiệu ứng mở rộng
+	top5_tween = create_tween()
+
+	top5_tween.tween_property(
+		top5_clip,
+		"custom_minimum_size:y",
+		target_height,
+		0.25
+	).set_trans(
+		Tween.TRANS_CUBIC
+	).set_ease(
+		Tween.EASE_OUT
+	)
+	
+func _collapse_top5() -> void:
+
+	if top5_tween != null and top5_tween.is_running():
+		top5_tween.kill()
+
+	top5_expanded = false
+
+	top5_toggle_button.text = "⌄"
+
+	top5_toggle_button.tooltip_text = (
+		"Hiển thị bảng xếp hạng"
+		if _is_vietnamese()
+		else "Show leaderboard"
+	)
+
+	top5_tween = create_tween()
+
+	top5_tween.tween_property(
+		top5_clip,
+		"custom_minimum_size:y",
+		0.0,
+		0.2
+	).set_trans(
+		Tween.TRANS_CUBIC
+	).set_ease(
+		Tween.EASE_IN
+	)
+
+	top5_tween.tween_callback(
+		func():
+			if is_instance_valid(top5_clip) and not top5_expanded:
+				top5_clip.hide()
+	)
 # =====================================================
 # QUAY LẠI
 # =====================================================
+
 
 func _on_back_pressed():
 	get_tree().change_scene_to_file("res://Scenes/TestMenu.tscn")

@@ -501,6 +501,10 @@ layout_mode = 2
 [node name="ErrorPoints" type="Label" parent="UI/InfoPanel/Player1/PlayerInfo" unique_id=959542366]
 layout_mode = 2
 
+[node name="ScorePoints" type="Label" parent="UI/InfoPanel/Player1/PlayerInfo" unique_id=948650067]
+z_index = 6
+layout_mode = 2
+
 [node name="StatusNotification" type="Label" parent="UI/InfoPanel/Player1" unique_id=1724540165]
 layout_mode = 2
 
@@ -621,6 +625,10 @@ text = "Player 2 - Black ⬛"
 layout_mode = 2
 
 [node name="ErrorPoints" type="Label" parent="UI/InfoPanel2/Player2/PlayerInfo" unique_id=1810404215]
+layout_mode = 2
+
+[node name="ScorePoints" type="Label" parent="UI/InfoPanel2/Player2/PlayerInfo" unique_id=1676970491]
+z_index = 6
 layout_mode = 2
 
 [node name="StatusNotification" type="Label" parent="UI/InfoPanel2/Player2" unique_id=1089249881]
@@ -1012,6 +1020,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="Overlay" type="ColorRect" parent="UI/GameOver" unique_id=1755832810]
+visible = false
 modulate = Color(1, 1, 1, 0)
 z_index = 1
 layout_mode = 1
@@ -1024,6 +1033,7 @@ mouse_filter = 2
 color = Color(0.07846785, 0.07846785, 0.07846785, 0.4)
 
 [node name="GameOverContent" type="Control" parent="UI/GameOver" unique_id=388734810]
+visible = false
 modulate = Color(1, 1, 1, 0)
 custom_minimum_size = Vector2(420, 300)
 layout_mode = 1
@@ -1079,6 +1089,14 @@ theme_override_font_sizes/font_size = 28
 text = "Trắng THẮNG!!!"
 horizontal_alignment = 1
 
+[node name="FinalScoreLabel" type="Label" parent="UI/GameOver/GameOverContent/PvPWhiteWin/MainContainer" unique_id=1167439045]
+custom_maximum_size = Vector2(-1, 28)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.56078434, 0.78039217, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "Điểm: 0"
+horizontal_alignment = 1
+
 [node name="ButtonContainer" type="VBoxContainer" parent="UI/GameOver/GameOverContent/PvPWhiteWin/MainContainer" unique_id=1512554749]
 layout_mode = 2
 size_flags_horizontal = 4
@@ -1130,6 +1148,14 @@ layout_mode = 2
 theme_override_constants/paragraph_spacing = 0
 theme_override_font_sizes/font_size = 28
 text = "Đen THẮNG!!!"
+horizontal_alignment = 1
+
+[node name="FinalScoreLabel" type="Label" parent="UI/GameOver/GameOverContent/PvPBlackWin/MainContainer" unique_id=1969450935]
+custom_maximum_size = Vector2(-1, 28)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.56078434, 0.78039217, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "Điểm: 0"
 horizontal_alignment = 1
 
 [node name="ButtonContainer" type="VBoxContainer" parent="UI/GameOver/GameOverContent/PvPBlackWin/MainContainer" unique_id=1941980965]
@@ -1185,6 +1211,33 @@ theme_override_font_sizes/font_size = 28
 text = "TRẮNG THẮNG!!!"
 horizontal_alignment = 1
 
+[node name="FinalScoreLabel" type="Label" parent="UI/GameOver/GameOverContent/PvEWhiteWin/MainContainer" unique_id=1661599417]
+custom_maximum_size = Vector2(-1, 28)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.56078434, 0.78039217, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "Điểm: 0"
+horizontal_alignment = 1
+
+[node name="Top5EntryContainer" type="VBoxContainer" parent="UI/GameOver/GameOverContent/PvEWhiteWin/MainContainer" unique_id=1189242647]
+layout_mode = 2
+
+[node name="Top5MessageLabel" type="Label" parent="UI/GameOver/GameOverContent/PvEWhiteWin/MainContainer/Top5EntryContainer" unique_id=1172821479]
+layout_mode = 2
+text = "Chúc mừng! Bạn đã lọt vào Top 5."
+horizontal_alignment = 1
+
+[node name="PlayerNameInput" type="LineEdit" parent="UI/GameOver/GameOverContent/PvEWhiteWin/MainContainer/Top5EntryContainer" unique_id=961918155]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+placeholder_text = "Nhập tên người chơi..."
+max_length = 20
+
+[node name="SaveNameButton" type="Button" parent="UI/GameOver/GameOverContent/PvEWhiteWin/MainContainer/Top5EntryContainer" unique_id=1367651616]
+custom_minimum_size = Vector2(220, 42)
+layout_mode = 2
+text = "Lưu thành tích"
+
 [node name="ButtonContainer" type="VBoxContainer" parent="UI/GameOver/GameOverContent/PvEWhiteWin/MainContainer" unique_id=1526342878]
 layout_mode = 2
 size_flags_horizontal = 4
@@ -1236,6 +1289,14 @@ layout_mode = 2
 theme_override_constants/paragraph_spacing = 0
 theme_override_font_sizes/font_size = 28
 text = "TRẮNG THUA"
+horizontal_alignment = 1
+
+[node name="FinalScoreLabel" type="Label" parent="UI/GameOver/GameOverContent/PvEWhiteLose/MainContainer" unique_id=1652377473]
+custom_maximum_size = Vector2(-1, 28)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.56078434, 0.78039217, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "Điểm: 0"
 horizontal_alignment = 1
 
 [node name="ButtonContainer" type="VBoxContainer" parent="UI/GameOver/GameOverContent/PvEWhiteLose/MainContainer" unique_id=974973190]

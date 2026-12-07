@@ -109,7 +109,31 @@ func initialize_database() -> void:
 		return
 
 	print("Đã tạo bảng match_piece_events!")
+	
+	# =========================================
+	# TẠO BẢNG XẾP HẠNG TOP 5
+	# =========================================
 
+	var create_leaderboard_sql = """
+	CREATE TABLE IF NOT EXISTS leaderboard (
+	    leaderboard_id INTEGER PRIMARY KEY AUTOINCREMENT,
+	    player_name TEXT NOT NULL,
+	    score INTEGER NOT NULL,
+	    achieved_at TEXT NOT NULL
+	);
+	"""
+
+	if not db.query(create_leaderboard_sql):
+		push_error(
+	        "Không thể tạo bảng leaderboard: "
+			+ db.error_message
+		)
+		db.close_db()
+		db = null
+		return
+
+	print("Đã tạo bảng leaderboard!")
+	
 	# Chuyển dữ liệu JSON cũ sang SQLite
 	if not migrate_legacy_history():
 		push_error("Chuyển dữ liệu lịch sử cũ thất bại!")
@@ -118,6 +142,17 @@ func initialize_database() -> void:
 	storage_ready = true
 	
 	print("✅ Hệ thống lịch sử SQLite đã sẵn sàng!")
+
+	print("========== KIỂM TRA TOP 5 ==========")
+
+	print("Danh sách hiện tại: ", load_top5())
+
+	print(
+		"Kiểm tra điểm 100: ",
+		is_top5_eligible(100)
+	)
+
+	print("===================================")
 
 # =========================================
 # CHUYỂN DỮ LIỆU JSON SANG SQLITE
@@ -342,7 +377,7 @@ func load_piece_events(match_id: int) -> Array:
     FROM match_piece_events
     WHERE match_id = :match_id
     ORDER BY event_id ASC;
-    """
+	"""
 
 	var bindings = {
 		"match_id": match_id
@@ -409,6 +444,62 @@ func load_match_history() -> Array:
 
 	return matches
 
+func load_top5() -> Array:
+
+	if not storage_ready or db == null:
+		push_error("Database chưa sẵn sàng!")
+		return []
+
+	var sql = """
+	SELECT
+		leaderboard_id,
+		player_name,
+		score,
+		achieved_at
+	FROM leaderboard
+	ORDER BY
+		score DESC,
+		achieved_at ASC,
+		leaderboard_id ASC
+	LIMIT 5;
+	"""
+
+	if not db.query(sql):
+		push_error(
+			"Không thể tải Top 5: " + db.error_message
+		)
+		return []
+
+	var entries: Array = []
+
+	for row in db.query_result:
+		entries.append({
+			"leaderboard_id": int(row.get(&"leaderboard_id", 0)),
+			"player_name": str(row.get(&"player_name", "")),
+			"score": int(row.get(&"score", 0)),
+			"achieved_at": str(row.get(&"achieved_at", ""))
+		})
+
+	return entries
+
+func is_top5_eligible(score: int) -> bool:
+
+	if not storage_ready or db == null:
+		return false
+
+	if score < 0:
+		return false
+
+	var top5 = load_top5()
+
+	# Chưa đủ 5 thành tích
+	if top5.size() < 5:
+		return true
+
+	# So sánh với thành tích đứng thứ 5
+	var lowest_score = int(top5[4]["score"])
+
+	return score > lowest_score
 
 # Ghi lại toàn bộ danh sách trận đấu
 
@@ -532,7 +623,7 @@ func insert_piece_event_record(
         :removed_piece_type,
         :reserve_piece_type
     );
-    """
+	"""
 
 	var bindings = {
 		"match_id": match_id,
@@ -548,6 +639,87 @@ func insert_piece_event_record(
 			+ db.error_message
 		)
 		return false
+
+	return true
+
+func save_top5_entry(
+	player_name: String,
+	score: int
+) -> bool:
+
+	if not storage_ready or db == null:
+		push_error("Database chưa sẵn sàng!")
+		return false
+
+	var clean_name = player_name.strip_edges()
+
+	if clean_name.is_empty():
+		push_error("Tên người chơi không được để trống!")
+		return false
+
+	# Kiểm tra điều kiện lần cuối
+	if not is_top5_eligible(score):
+		print("Điểm số không đủ điều kiện vào Top 5!")
+		return false
+
+	# Bắt đầu transaction
+	if not db.query("BEGIN IMMEDIATE TRANSACTION;"):
+		push_error("Không thể bắt đầu transaction!")
+		return false
+
+	var sql = """
+	INSERT INTO leaderboard (
+		player_name,
+		score,
+		achieved_at
+	)
+	VALUES (
+		:player_name,
+		:score,
+		:achieved_at
+	);
+	"""
+
+	var bindings = {
+		"player_name": clean_name,
+		"score": score,
+		"achieved_at": Time.get_datetime_string_from_system()
+	}
+
+	if not db.query_with_named_bindings(sql, bindings):
+		var error_text = db.error_message
+		db.query("ROLLBACK;")
+		push_error("Không thể lưu thành tích: " + error_text)
+		return false
+
+	# Chỉ giữ lại 5 thành tích cao nhất
+	var cleanup_sql = """
+	DELETE FROM leaderboard
+	WHERE leaderboard_id NOT IN (
+		SELECT leaderboard_id
+		FROM leaderboard
+		ORDER BY
+			score DESC,
+			achieved_at ASC,
+			leaderboard_id ASC
+		LIMIT 5
+	);
+	"""
+
+	if not db.query(cleanup_sql):
+		var error_text = db.error_message
+		db.query("ROLLBACK;")
+		push_error("Không thể cập nhật Top 5: " + error_text)
+		return false
+
+	if not db.query("COMMIT;"):
+		var error_text = db.error_message
+		db.query("ROLLBACK;")
+		push_error("Không thể hoàn tất lưu Top 5: " + error_text)
+		return false
+
+	print("Đã lưu thành tích Top 5 thành công!")
+	print("Top 5 hiện tại: ", load_top5())
 
 	return true
 
@@ -572,7 +744,7 @@ func debug_print_piece_events(match_id: int) -> void:
     FROM match_piece_events
     WHERE match_id = :match_id
     ORDER BY event_id ASC;
-    """
+	"""
 
 	var bindings = {
 		"match_id": match_id
@@ -592,6 +764,18 @@ func debug_print_piece_events(match_id: int) -> void:
 			print(event)
 
 	print("==================================")
+
+func clear_top5_test_data() -> bool:
+
+	if not storage_ready or db == null:
+		return false
+
+	var sql = """
+	DELETE FROM leaderboard
+	WHERE player_name LIKE 'TEST - %';
+	"""
+
+	return db.query(sql)
 
 # =========================================
 # ĐÓNG DATABASE KHI THOÁT GAME

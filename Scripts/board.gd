@@ -744,7 +744,12 @@ func execute_move(piece, target_position):
 			abs(target_position.x - piece.board_position.x),
 			abs(target_position.y - piece.board_position.y)
 		)
-
+	# Cộng điểm sau khi xác nhận nước đi hợp lệ
+		# Phải cộng trước khi xử lý ăn quân Vua
+		game_handle.add_move_score(
+			piece.color,
+			move_distance
+		)
 		var target_piece = get_piece_at(target_position)
 		var captured = false
 
@@ -767,6 +772,8 @@ func execute_move(piece, target_position):
 				piece.move_direction = Vector2.ZERO
 
 		piece.move_to(target_position)
+		
+
 		piece.moved = true
 		game_handle.has_moved_this_turn = true
 
