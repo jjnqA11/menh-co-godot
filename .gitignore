@@ -1,3 +1,11 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+# Exported builds
+*.exe
+*.pck
+
+# Temporary files
+*.tmp
+.DS_Store
+Thumbs.db
