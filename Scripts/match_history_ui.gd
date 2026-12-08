@@ -551,7 +551,7 @@ func create_match_card(item: Dictionary, index: int):
 
 	var expand_button = Button.new()
 	expand_button.text = "⌄"
-	expand_button.tooltip_text = "Xem chi tiết trận đấu"
+	expand_button.tooltip_text = tr("VIEW_MATCH_DETAILS")
 	expand_button.custom_minimum_size = Vector2(75, 38)
 	expand_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	expand_button.add_theme_font_size_override("font_size", 20)
@@ -621,7 +621,7 @@ func create_match_card(item: Dictionary, index: int):
 	detail_margin.add_child(detail_content)
 
 	var detail_title = Label.new()
-	detail_title.text = "CHI TIẾT TRẬN ĐẤU"
+	detail_title.text = tr("MATCH_DETAILS_TITLE")
 	detail_title.add_theme_font_size_override("font_size", 16)
 	detail_title.add_theme_color_override(
 		"font_color",
@@ -651,7 +651,7 @@ func create_match_card(item: Dictionary, index: int):
 	collapse_row.add_child(collapse_spacer)
 
 	var collapse_button = Button.new()
-	collapse_button.text = "Thu gọn ↑"
+	collapse_button.text = tr("COLLAPSE_DETAILS")
 	collapse_button.custom_minimum_size = Vector2(105, 36)
 
 	collapse_button.add_theme_font_size_override(

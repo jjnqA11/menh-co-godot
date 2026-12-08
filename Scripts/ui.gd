@@ -184,12 +184,12 @@ func _on_reserve_slot_input(event, slot):
 				return
 			# PvE: không cho người chơi thao tác Reserve của Bot
 				if (Globals.player_2_type == Globals.PLAYER_2_TYPE.AI and game_handle.current_player == Globals.COLORS.BLACK):
-					notification_layer.show_notification("Quân dự bị không hợp lệ!")
+					notification_layer.show_notification(tr("RESERVE_INVALID"))
 					get_viewport().set_input_as_handled()
 				return
 			var current_reserve = get_current_player_reserve()
 			if slot.get_parent() != current_reserve:
-				notification_layer.show_notification("Quân dự bị không hợp lệ!")
+				notification_layer.show_notification(tr("RESERVE_INVALID"))
 				get_viewport().set_input_as_handled()
 				return
 			if board.selected_piece != null:
@@ -239,7 +239,7 @@ func _on_reserve_slot_input(event, slot):
 				board.clear_highlight_cells()
 				clear_reserve_highlights()
 
-				notification_layer.show_notification("❌ Quân dự bị chưa được mở khóa!")
+				notification_layer.show_notification(tr("RESERVE_LOCKED"))
 				return
 			
 			# Chọn quân mới

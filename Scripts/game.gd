@@ -24,6 +24,9 @@ extends Node2D
 @onready var player2_error_points: Label = %Player2/PlayerInfo/ErrorPoints
 @onready var player1_error_points: Label = %Player1/PlayerInfo/ErrorPoints
 
+@onready var player1_movement_label: Label = %Player1/TimeRow/TimeBarContainer/TimeBar/MovementLabel
+@onready var player2_movement_label: Label = %Player2/TimeRow/TimeBarContainer/TimeBar/MovementLabel
+
 @onready var game_handle = $".."
 
 @onready var dice_result = %DiceResult
@@ -159,11 +162,12 @@ func _ready():
 	update_time_status()
 	update_visible_player()
 	update_score_ui()
-	player1_movement_points.text = "Di chuyển: 0"
-	player2_movement_points.text = "Di chuyển: 0"
-	
-	player1_error_points.text = "Lỗi: 0"
-	player2_error_points.text = "Lỗi: 0"
+	update_gameplay_ui_texts()
+	player1_movement_points.text = tr("MOVEMENT_LABEL") + "0"
+	player2_movement_points.text = tr("MOVEMENT_LABEL") + "0"
+
+	player1_error_points.text = tr("FOUL_LABEL") + "0"
+	player2_error_points.text = tr("FOUL_LABEL") + "0"
 	#timer.start_roll_phase()
 	bot.setup(self, board)
 	
@@ -199,15 +203,15 @@ func _on_roll_button_pressed(_player):
 		return
 
 	if _player != current_player:
-		notification_layer.show_notification("Chưa tới lượt!")
+		notification_layer.show_notification(tr("NOT_YOUR_TURN"))
 		return
 	
 	if not first_roll:
 		if not has_moved_this_turn and dice.remaining_points > 0:
-			notification_layer.show_notification("Chưa thực hiện nước đi!")
+			notification_layer.show_notification(tr("MOVE_REQUIRED"))
 			return
 		if has_moved_this_turn and phase != Globals.PHASE.ROLL:
-			notification_layer.show_notification("Còn điểm, chưa thể tung!\nHãy đi tiếp hoặc bấm Bỏ qua.")
+			notification_layer.show_notification(tr("POINTS_REMAIN"))
 			return
 	
 	if dice.is_rolling:
@@ -285,14 +289,14 @@ func _on_skip_button_pressed(_player):
 	if game_ended:
 		return
 	if first_roll:
-		notification_layer.show_notification("Tung xúc xắc trước!")
+		notification_layer.show_notification(tr("ROLL_FIRST"))
 		return
 	if _player != current_player:
-		notification_layer.show_notification("Chưa tới lượt!")
+		notification_layer.show_notification(tr("NOT_YOUR_TURN"))
 		return
 	
 	if phase == Globals.PHASE.ROLL:
-		notification_layer.show_notification("Không khả dụng trong giai đoạn tung xúc xắc!")
+		notification_layer.show_notification(tr("SKIP_UNAVAILABLE"))
 		return
 	
 	print("Skip được bấm - phase hiện tại: ", phase)
@@ -380,7 +384,7 @@ func update_player_buttons():
 		#%Player1Layer.modulate.a = 1.0
 
 func update_time_status():
-	# Luôn xóa trạng thái cũ trước
+	# Xóa trạng thái cũ
 	%Player1/TimeStatusLabel.text = ""
 	%Player2/TimeStatusLabel.text = ""
 
@@ -392,7 +396,7 @@ func update_time_status():
 	if game_ended:
 		return
 
-	# Lấy trạng thái Reserve từ UI.gd
+	# Kiểm tra trạng thái Reserve
 	var reserve_selected = $UI.selected_reserve_slot != null
 
 	# =========================
@@ -404,24 +408,25 @@ func update_time_status():
 		if reserve_selected:
 
 			if current_player == Globals.COLORS.WHITE:
-				%Player1/TimeStatusLabel.text = "🔃 Người chơi đang chuẩn bị thay quân"
+				%Player1/TimeStatusLabel.text = tr("PLAYER_PREPARING_SWAP")
+
 			else:
 				if Globals.player_2_type == Globals.PLAYER_2_TYPE.AI:
-					%Player2/TimeStatusLabel.text = "🔃 Bot đang chuẩn bị thay quân"
+					%Player2/TimeStatusLabel.text = tr("BOT_PREPARING_SWAP")
 				else:
-					%Player2/TimeStatusLabel.text = "🔃 Người chơi 2 đang chuẩn bị thay quân"
+					%Player2/TimeStatusLabel.text = tr("PLAYER2_PREPARING_SWAP")
 
 		# Movement bình thường
 		else:
 
 			if current_player == Globals.COLORS.WHITE:
-				%Player1/TimeStatusLabel.text = "⌛ Người chơi đang di chuyển"
+				%Player1/TimeStatusLabel.text = tr("PLAYER_MOVING")
 
 			else:
 				if Globals.player_2_type == Globals.PLAYER_2_TYPE.AI:
-					%Player2/TimeStatusLabel.text = "⌛ Bot đang di chuyển"
+					%Player2/TimeStatusLabel.text = tr("BOT_MOVING")
 				else:
-					%Player2/TimeStatusLabel.text = "⌛ Người chơi 2 đang di chuyển"
+					%Player2/TimeStatusLabel.text = tr("PLAYER2_MOVING")
 
 	# =========================
 	# PHASE ROLL
@@ -429,13 +434,10 @@ func update_time_status():
 	elif phase == Globals.PHASE.ROLL:
 
 		if current_player == Globals.COLORS.WHITE:
-			%Player1/TimeStatusLabel.text = "🎲 Chuẩn bị tung xúc xắc"
+			%Player1/TimeStatusLabel.text = tr("PREPARING_ROLL")
 
 		else:
-			if Globals.player_2_type == Globals.PLAYER_2_TYPE.AI:
-				%Player2/TimeStatusLabel.text = " 🎲 Chuẩn bị tung xúc xắc"
-			else:
-				%Player2/TimeStatusLabel.text = "🎲 Chuẩn bị tung xúc xắc"
+			%Player2/TimeStatusLabel.text = tr("PREPARING_ROLL")
 
 func show_status_notification(player):
 	if player == Globals.COLORS.WHITE:
@@ -447,10 +449,10 @@ func show_status_notification(player):
 
 func end_movement_phase_notification(player):
 	if player == Globals.COLORS.WHITE:
-		player1_status_notification.text = "Thời gian di chuyển đã hết."
+		player1_status_notification.text = tr("MOVEMENT_TIME_UP")
 		return
 	else:
-		player2_status_notification.text = "Thời gian di chuyển đã hết."
+		player2_status_notification.text = tr("MOVEMENT_TIME_UP")
 		return
 
 func hide_status_notification(player):
@@ -461,11 +463,22 @@ func hide_status_notification(player):
 
 func update_movement_points_ui(player):
 	if player == Globals.COLORS.WHITE:
-		player1_movement_points.text = "Di chuyển: " + str(dice.remaining_points)
-		player1_error_points.text = "Lỗi: " + str(timeout_errors[player]) 
+		player1_movement_points.text = (
+			tr("MOVEMENT_LABEL") + str(dice.remaining_points)
+		)
+
+		player1_error_points.text = (
+			tr("FOUL_LABEL") + str(timeout_errors[player])
+		)
+
 	else:
-		player2_movement_points.text = "Di chuyển: " + str(dice.remaining_points)
-		player2_error_points.text = "Lỗi: " + str(timeout_errors[player])
+		player2_movement_points.text = (
+			tr("MOVEMENT_LABEL") + str(dice.remaining_points)
+		)
+
+		player2_error_points.text = (
+			tr("FOUL_LABEL") + str(timeout_errors[player])
+		)
 
 
 func _on_timer_finished():
@@ -772,9 +785,22 @@ func update_visible_player() -> void:
 
 func get_mode_text() -> String:
 	if Globals.player_2_type == Globals.PLAYER_2_TYPE.HUMAN:
-		return "Chế độ: Người vs Người"
-	var names := ["Dễ", "Trung bình", "Khó", "Insane", "Extreme"]
-	return "Chế độ: Người vs Máy - " + names[Globals.ai_difficulty]
+		return tr("MODE_LABEL") + tr("MODE_PVP")
+
+	var names := [
+		tr("DIFFICULTY_EASY"),
+		tr("DIFFICULTY_MEDIUM"),
+		tr("DIFFICULTY_HARD"),
+		tr("DIFFICULTY_INSANE"),
+		tr("DIFFICULTY_EXTREME")
+	]
+
+	return (
+		tr("MODE_LABEL")
+		+ tr("MODE_PVE")
+		+ " - "
+		+ names[Globals.ai_difficulty]
+	)
 
 func get_capture_points(piece_type: int) -> int:
 	match piece_type:
@@ -901,15 +927,14 @@ func calculate_player_score(player_color: int) -> int:
 
 	return maxi(0, score)
 
-
 func update_score_ui() -> void:
-
 	player1_score_label.text = (
-		"Điểm: " + str(calculate_player_score(Globals.COLORS.WHITE))
+		tr("SCORE_LABEL")
+		+ str(calculate_player_score(Globals.COLORS.WHITE))
 	)
-
 	player2_score_label.text = (
-		"Điểm: " + str(calculate_player_score(Globals.COLORS.BLACK))
+		tr("SCORE_LABEL")
+		+ str(calculate_player_score(Globals.COLORS.BLACK))
 	)
 
 func update_game_over_scores(winner: int) -> void:
@@ -924,11 +949,11 @@ func update_game_over_scores(winner: int) -> void:
 	)
 
 	# Cập nhật điểm cho từng giao diện
-	pvp_white_score_label.text = "Điểm: %d" % white_score
-	pvp_black_score_label.text = "Điểm: %d" % black_score
+	pvp_white_score_label.text = tr("SCORE_LABEL") + str(white_score)
+	pvp_black_score_label.text = tr("SCORE_LABEL") + str(black_score)
 
-	pve_white_win_score_label.text = "Điểm: %d" % white_score
-	pve_white_lose_score_label.text = "Điểm: %d" % white_score
+	pve_white_win_score_label.text = tr("SCORE_LABEL") + str(white_score)
+	pve_white_lose_score_label.text = tr("SCORE_LABEL") + str(white_score)
 
 	print("========== GAME OVER SCORE ==========")
 	print("Điểm Trắng: ", white_score)
@@ -973,11 +998,11 @@ func update_game_over_scores(winner: int) -> void:
 	# Khôi phục trạng thái các node nhập tên
 	player_name_input.editable = true
 	save_name_button.disabled = false
-	save_name_button.text = "Lưu thành tích"
+	save_name_button.text = tr("TOP5_SAVE_BUTTON")
 
 	# Khôi phục thông báo ban đầu
 	top5_message_label.text = (
-		"Chúc mừng! Bạn đủ điều kiện vào Top 5."
+		tr("TOP5_READY")
 	)
 
 	top5_message_label.add_theme_color_override(
@@ -1021,7 +1046,7 @@ func update_game_over_scores(winner: int) -> void:
 			top5_entry_container.show()
 
 			top5_message_label.text = (
-	            "Chúc mừng! Bạn đủ điều kiện vào Top 5."
+				tr("TOP5_READY")
 			)
 
 			print("🏆 Đủ điều kiện ghi danh Top 5!")
@@ -1029,6 +1054,7 @@ func update_game_over_scores(winner: int) -> void:
 			print("Điểm ghi danh: ", pending_top5_score)
 
 		else:
+			top5_entry_container.hide()
 			print("Điểm chưa đủ điều kiện Top 5.")
 
 func update_game_over_panel_size(show_top5: bool) -> void:
@@ -1084,9 +1110,7 @@ func _on_save_name_button_pressed() -> void:
 
 	# Kiểm tra điều kiện Top 5
 	if not can_enter_top5:
-		top5_message_label.text = (
-			"Bạn không đủ điều kiện ghi danh Top 5."
-		)
+		top5_message_label.text = tr("TOP5_NOT_ELIGIBLE")
 
 		top5_message_label.add_theme_color_override(
 			"font_color",
@@ -1100,9 +1124,7 @@ func _on_save_name_button_pressed() -> void:
 	# Không chấp nhận tên trống
 	if player_name.is_empty():
 
-		top5_message_label.text = (
-			"Vui lòng nhập tên người chơi!"
-		)
+		top5_message_label.text = tr("TOP5_NAME_REQUIRED")
 
 		top5_message_label.add_theme_color_override(
 			"font_color",
@@ -1126,9 +1148,7 @@ func _on_save_name_button_pressed() -> void:
 		top5_entry_saved = true
 
 		# Thông báo thành công
-		top5_message_label.text = (
-			"Đã lưu thành tích vào bảng Top 5!"
-		)
+		top5_message_label.text = tr("TOP5_SAVED_MESSAGE")
 
 		top5_message_label.add_theme_color_override(
 			"font_color",
@@ -1138,7 +1158,7 @@ func _on_save_name_button_pressed() -> void:
 		# Khóa thông tin sau khi lưu
 		player_name_input.editable = false
 
-		save_name_button.text = "Đã lưu thành tích"
+		save_name_button.text = tr("TOP5_SAVED_BUTTON")
 		save_name_button.disabled = true
 
 		print("🏆 Đã ghi danh Top 5 thành công!")
@@ -1150,9 +1170,7 @@ func _on_save_name_button_pressed() -> void:
 		# Lưu thất bại
 		save_name_button.disabled = false
 
-		top5_message_label.text = (
-			"Không thể lưu thành tích. Vui lòng thử lại."
-		)
+		top5_message_label.text = tr("TOP5_SAVE_FAILED")
 
 		top5_message_label.add_theme_color_override(
 			"font_color",
@@ -1174,3 +1192,27 @@ func set_active_top5_form(
 	top5_message_label = message_label
 	player_name_input = name_input
 	save_name_button = save_button
+
+func update_gameplay_ui_texts() -> void:
+
+	# =========================
+	# PLAYER 1
+	# =========================
+	player1_movement_label.text = tr("TIME_MOVEMENT_LABEL")
+
+	roll_button.text = tr("ROLL_DICE_BUTTON")
+	skip_button.text = tr("SKIP_BUTTON")
+
+	# =========================
+	# PLAYER 2
+	# =========================
+	player2_movement_label.text = tr("TIME_MOVEMENT_LABEL")
+
+	player2_roll_button.text = tr("ROLL_DICE_BUTTON")
+	player2_skip_button.text = tr("SKIP_BUTTON")
+
+func _notification(what: int) -> void:
+
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		if is_node_ready():
+			update_gameplay_ui_texts()

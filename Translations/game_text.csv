@@ -96,6 +96,12 @@ DELETE_SUCCESS,Đã xóa dữ liệu thành công.,Data deleted successfully.
 DELETE_FAILED,Không thể xóa dữ liệu. Vui lòng thử lại.,Unable to delete data. Please try again.
 EMPTY_HISTORY,Hiện không có lịch sử đấu để xóa.,There is no match history to delete.
 
+TIME_MOVEMENT_LABEL,🚶 DI CHUYỂN,🚶 MOVEMENT
+ROLL_DICE_BUTTON,Tung xúc xắc,Roll Dice
+SKIP_BUTTON,Bỏ qua,Skip
+RESERVE_INVALID,Quân dự bị không hợp lệ!,This reserve piece is unavailable!
+RESERVE_LOCKED,❌ Quân dự bị chưa được mở khóa!,❌ Reserve pieces have not been unlocked yet!
+
 CONFIRM_DELETE_TITLE,Xác nhận xóa,Confirm deletion
 CONFIRM_DELETE_MATCH_MESSAGE,Bạn có chắc chắn muốn xóa ván đấu #%d?\nDữ liệu sau khi xóa sẽ không thể khôi phục.,Are you sure you want to delete match #%d?\nThis data cannot be recovered.
 CONFIRM_DELETE_ALL_MESSAGE,Bạn có chắc chắn muốn xóa toàn bộ %d ván đấu?\nTất cả dữ liệu lịch sử sẽ bị xóa vĩnh viễn.,Are you sure you want to delete all %d matches?\nAll match history will be permanently deleted.
@@ -116,3 +122,40 @@ EMPTY_HISTORY,Hiện không có lịch sử đấu để xóa.,There is no match
 DELETE_SUCCESS,Đã xóa dữ liệu thành công.,Data deleted successfully.
 DELETE_ALL_SUCCESS,Đã xóa toàn bộ lịch sử đấu.,All match history has been deleted.
 DELETE_FAILED,Không thể xóa dữ liệu. Vui lòng thử lại.,Unable to delete data. Please try again.
+VIEW_MATCH_DETAILS,Xem chi tiết trận đấu,View match details
+MATCH_DETAILS_TITLE,CHI TIẾT TRẬN ĐẤU,MATCH DETAILS
+COLLAPSE_DETAILS,Thu gọn ↑,Collapse ↑
+
+PLAYER_ONE,Người chơi 1,Player 1
+PLAYER_TWO,Người chơi 2,Player 2
+
+MOVEMENT_LABEL,Di chuyển: ,Movement: 
+FOUL_LABEL,Lỗi: ,Fouls: 
+SCORE_LABEL,Điểm: ,Score: 
+MODE_LABEL,Chế độ: ,Mode: 
+
+NOT_YOUR_TURN,Chưa tới lượt!,Not your turn yet!
+MOVE_REQUIRED,Chưa thực hiện nước đi!,You haven't made a move yet!
+POINTS_REMAIN,"Còn điểm, chưa thể tung!\nHãy đi tiếp hoặc bấm Bỏ qua.","You still have movement points!\nKeep moving or press Skip."
+ROLL_FIRST,Tung xúc xắc trước!,Roll the dice first!
+SKIP_UNAVAILABLE,Không khả dụng trong giai đoạn tung xúc xắc!,Unavailable during the Roll Phase!
+
+PLAYER_PREPARING_SWAP,🔃 Người chơi đang chuẩn bị thay quân,🔃 Player is preparing to swap
+BOT_PREPARING_SWAP,🔃 Bot đang chuẩn bị thay quân,🔃 Bot is preparing to swap
+PLAYER2_PREPARING_SWAP,🔃 Người chơi 2 đang chuẩn bị thay quân,🔃 Player 2 is preparing to swap
+PLAYER_MOVING,⌛ Người chơi đang di chuyển,⌛ Player is moving
+BOT_MOVING,⌛ Bot đang di chuyển,⌛ Bot is moving
+PLAYER2_MOVING,⌛ Người chơi 2 đang di chuyển,⌛ Player 2 is moving
+PREPARING_ROLL,🎲 Chuẩn bị tung xúc xắc,🎲 Ready to roll the dice
+MOVEMENT_TIME_UP,Thời gian di chuyển đã hết.,Movement time is up.
+
+DIFFICULTY_INSANE,Siêu khó,Insane
+DIFFICULTY_EXTREME,Cực khó,Extreme
+
+TOP5_SAVE_BUTTON,Lưu thành tích,Save to Top 5
+TOP5_READY,Chúc mừng! Bạn đủ điều kiện vào Top 5.,Congratulations! You qualify for the Top 5!
+TOP5_NOT_ELIGIBLE,Bạn không đủ điều kiện ghi danh Top 5.,You are not eligible for the Top 5.
+TOP5_NAME_REQUIRED,Vui lòng nhập tên người chơi!,Please enter a player name!
+TOP5_SAVED_MESSAGE,Đã lưu thành tích vào bảng Top 5!,Your score has been added to the Top 5!
+TOP5_SAVED_BUTTON,Đã lưu thành tích,Saved to Top 5
+TOP5_SAVE_FAILED,Không thể lưu thành tích. Vui lòng thử lại.,Could not save your score. Please try again.
