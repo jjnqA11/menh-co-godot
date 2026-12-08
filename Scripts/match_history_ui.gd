@@ -1395,11 +1395,11 @@ func _toggle_match_details(
 	# Đặt chiều cao thực tế cho Panel
 	details_panel.offset_bottom = target_height
 
-	print(
-		"Accordion Match #", match_id,
-		" | Content height: ", content_size.y,
-		" | Target height: ", target_height
-	)
+	#print(
+		#"Accordion Match #", match_id,
+		#" | Content height: ", content_size.y,
+		#" | Target height: ", target_height
+	#)
 
 	# Tạo hiệu ứng mở rộng
 	accordion_tween = create_tween()

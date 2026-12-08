@@ -87,7 +87,10 @@ extends Node2D
 @onready var pvp_black_player_name_input: LineEdit = $UI/GameOver/GameOverContent/PvPBlackWin/MainContainer/Top5EntryContainer/PlayerNameInput
 @onready var pvp_black_save_name_button: Button = $UI/GameOver/GameOverContent/PvPBlackWin/MainContainer/Top5EntryContainer/SaveNameButton
 
-
+@onready var pvp_white_winner_label: Label = $UI/GameOver/GameOverContent/PvPWhiteWin/MainContainer/WinnerLabel
+@onready var pvp_black_winner_label: Label = $UI/GameOver/GameOverContent/PvPBlackWin/MainContainer/WinnerLabel
+@onready var pve_white_winner_label: Label = $UI/GameOver/GameOverContent/PvEWhiteWin/MainContainer/WinnerLabel
+@onready var pve_white_lose_label: Label = $UI/GameOver/GameOverContent/PvEWhiteLose/MainContainer/WinnerLabel
 # =========================================
 # FORM TOP 5 ĐANG ĐƯỢC SỬ DỤNG
 # =========================================
@@ -1211,8 +1214,83 @@ func update_gameplay_ui_texts() -> void:
 	player2_roll_button.text = tr("ROLL_DICE_BUTTON")
 	player2_skip_button.text = tr("SKIP_BUTTON")
 
+func update_game_over_ui_texts() -> void:
+
+	# =========================================
+	# WINNER LABELS
+	# =========================================
+
+	pvp_white_winner_label.text = tr("WHITE_WINS")
+	pvp_black_winner_label.text = tr("BLACK_WINS")
+
+	pve_white_winner_label.text = tr("WHITE_WINS")
+	pve_white_lose_label.text = tr("YOU_LOSE")
+
+
+	# =========================================
+	# RESTART BUTTONS
+	# =========================================
+
+	var restart_buttons: Array[Button] = [
+		pvp_white_restart,
+		pvp_black_restart,
+		pve_win_restart,
+		pve_lose_restart
+	]
+
+	for button in restart_buttons:
+		button.text = tr("RESTART_BUTTON")
+
+
+	# =========================================
+	# BACK TO MENU BUTTONS
+	# =========================================
+
+	var menu_buttons: Array[Button] = [
+		pvp_white_menu,
+		pvp_black_menu,
+		pve_win_menu,
+		pve_lose_menu
+	]
+
+	for button in menu_buttons:
+		button.text = tr("RETURN_TO_MENU")
+
+
+	# =========================================
+	# TOP 5 - NAME INPUT PLACEHOLDERS
+	# =========================================
+
+	pvp_white_player_name_input.placeholder_text = tr("TOP5_NAME_PLACEHOLDER")
+	pvp_black_player_name_input.placeholder_text = tr("TOP5_NAME_PLACEHOLDER")
+	pve_player_name_input.placeholder_text = tr("TOP5_NAME_PLACEHOLDER")
+
+
+	# =========================================
+	# TOP 5 - SAVE BUTTONS
+	# =========================================
+
+	var top5_buttons: Array[Button] = [
+		pvp_white_save_name_button,
+		pvp_black_save_name_button,
+		pve_save_name_button
+	]
+
+	for button in top5_buttons:
+		button.text = tr("TOP5_SAVE_BUTTON")
+
+
+	# =========================================
+	# TOP 5 - DEFAULT MESSAGE
+	# =========================================
+
+	pvp_white_top5_message_label.text = tr("TOP5_READY")
+	pvp_black_top5_message_label.text = tr("TOP5_READY")
+	pve_top5_message_label.text = tr("TOP5_READY")
+
 func _notification(what: int) -> void:
 
 	if what == NOTIFICATION_TRANSLATION_CHANGED:
 		if is_node_ready():
 			update_gameplay_ui_texts()
+			update_game_over_ui_texts()

@@ -159,3 +159,4 @@ TOP5_NAME_REQUIRED,Vui lòng nhập tên người chơi!,Please enter a player n
 TOP5_SAVED_MESSAGE,Đã lưu thành tích vào bảng Top 5!,Your score has been added to the Top 5!
 TOP5_SAVED_BUTTON,Đã lưu thành tích,Saved to Top 5
 TOP5_SAVE_FAILED,Không thể lưu thành tích. Vui lòng thử lại.,Could not save your score. Please try again.
+TOP5_NAME_PLACEHOLDER,Nhập tên người chơi...,Enter player name...
