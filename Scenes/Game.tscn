@@ -1097,6 +1097,25 @@ theme_override_font_sizes/font_size = 20
 text = "Điểm: 0"
 horizontal_alignment = 1
 
+[node name="Top5EntryContainer" type="VBoxContainer" parent="UI/GameOver/GameOverContent/PvPWhiteWin/MainContainer" unique_id=335310979]
+layout_mode = 2
+
+[node name="Top5MessageLabel" type="Label" parent="UI/GameOver/GameOverContent/PvPWhiteWin/MainContainer/Top5EntryContainer" unique_id=327030130]
+layout_mode = 2
+text = "Chúc mừng! Bạn đã lọt vào Top 5."
+horizontal_alignment = 1
+
+[node name="PlayerNameInput" type="LineEdit" parent="UI/GameOver/GameOverContent/PvPWhiteWin/MainContainer/Top5EntryContainer" unique_id=2127672265]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+placeholder_text = "Nhập tên người chơi..."
+max_length = 20
+
+[node name="SaveNameButton" type="Button" parent="UI/GameOver/GameOverContent/PvPWhiteWin/MainContainer/Top5EntryContainer" unique_id=1498278318]
+custom_minimum_size = Vector2(220, 42)
+layout_mode = 2
+text = "Lưu thành tích"
+
 [node name="ButtonContainer" type="VBoxContainer" parent="UI/GameOver/GameOverContent/PvPWhiteWin/MainContainer" unique_id=1512554749]
 layout_mode = 2
 size_flags_horizontal = 4
@@ -1157,6 +1176,25 @@ theme_override_colors/font_color = Color(0.56078434, 0.78039217, 1, 1)
 theme_override_font_sizes/font_size = 20
 text = "Điểm: 0"
 horizontal_alignment = 1
+
+[node name="Top5EntryContainer" type="VBoxContainer" parent="UI/GameOver/GameOverContent/PvPBlackWin/MainContainer" unique_id=1624778548]
+layout_mode = 2
+
+[node name="Top5MessageLabel" type="Label" parent="UI/GameOver/GameOverContent/PvPBlackWin/MainContainer/Top5EntryContainer" unique_id=729768361]
+layout_mode = 2
+text = "Chúc mừng! Bạn đã lọt vào Top 5."
+horizontal_alignment = 1
+
+[node name="PlayerNameInput" type="LineEdit" parent="UI/GameOver/GameOverContent/PvPBlackWin/MainContainer/Top5EntryContainer" unique_id=387811817]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+placeholder_text = "Nhập tên người chơi..."
+max_length = 20
+
+[node name="SaveNameButton" type="Button" parent="UI/GameOver/GameOverContent/PvPBlackWin/MainContainer/Top5EntryContainer" unique_id=800361677]
+custom_minimum_size = Vector2(220, 42)
+layout_mode = 2
+text = "Lưu thành tích"
 
 [node name="ButtonContainer" type="VBoxContainer" parent="UI/GameOver/GameOverContent/PvPBlackWin/MainContainer" unique_id=1941980965]
 layout_mode = 2

@@ -60,10 +60,40 @@ extends Node2D
 @onready var pve_white_win_score_label: Label = $UI/GameOver/GameOverContent/PvEWhiteWin/MainContainer/FinalScoreLabel
 @onready var pve_white_lose_score_label: Label = $UI/GameOver/GameOverContent/PvEWhiteLose/MainContainer/FinalScoreLabel
 
-@onready var top5_entry_container: VBoxContainer = $UI/GameOver/GameOverContent/PvEWhiteWin/MainContainer/Top5EntryContainer
-@onready var top5_message_label: Label = $UI/GameOver/GameOverContent/PvEWhiteWin/MainContainer/Top5EntryContainer/Top5MessageLabel
-@onready var player_name_input: LineEdit = $UI/GameOver/GameOverContent/PvEWhiteWin/MainContainer/Top5EntryContainer/PlayerNameInput
-@onready var save_name_button: Button = $UI/GameOver/GameOverContent/PvEWhiteWin/MainContainer/Top5EntryContainer/SaveNameButton
+# =========================================
+# FORM TOP 5 - PVE
+# =========================================
+@onready var pve_top5_entry_container: VBoxContainer = $UI/GameOver/GameOverContent/PvEWhiteWin/MainContainer/Top5EntryContainer
+@onready var pve_top5_message_label: Label = $UI/GameOver/GameOverContent/PvEWhiteWin/MainContainer/Top5EntryContainer/Top5MessageLabel
+@onready var pve_player_name_input: LineEdit = $UI/GameOver/GameOverContent/PvEWhiteWin/MainContainer/Top5EntryContainer/PlayerNameInput
+@onready var pve_save_name_button: Button = $UI/GameOver/GameOverContent/PvEWhiteWin/MainContainer/Top5EntryContainer/SaveNameButton
+
+# =========================================
+# FORM TOP 5 - PVP TRẮNG THẮNG
+# =========================================
+@onready var pvp_white_top5_entry_container: VBoxContainer = $UI/GameOver/GameOverContent/PvPWhiteWin/MainContainer/Top5EntryContainer
+@onready var pvp_white_top5_message_label: Label = $UI/GameOver/GameOverContent/PvPWhiteWin/MainContainer/Top5EntryContainer/Top5MessageLabel
+@onready var pvp_white_player_name_input: LineEdit = $UI/GameOver/GameOverContent/PvPWhiteWin/MainContainer/Top5EntryContainer/PlayerNameInput
+@onready var pvp_white_save_name_button: Button = $UI/GameOver/GameOverContent/PvPWhiteWin/MainContainer/Top5EntryContainer/SaveNameButton
+
+# =========================================
+# FORM TOP 5 - PVP ĐEN THẮNG
+# =========================================
+@onready var pvp_black_top5_entry_container: VBoxContainer = $UI/GameOver/GameOverContent/PvPBlackWin/MainContainer/Top5EntryContainer
+@onready var pvp_black_top5_message_label: Label = $UI/GameOver/GameOverContent/PvPBlackWin/MainContainer/Top5EntryContainer/Top5MessageLabel
+@onready var pvp_black_player_name_input: LineEdit = $UI/GameOver/GameOverContent/PvPBlackWin/MainContainer/Top5EntryContainer/PlayerNameInput
+@onready var pvp_black_save_name_button: Button = $UI/GameOver/GameOverContent/PvPBlackWin/MainContainer/Top5EntryContainer/SaveNameButton
+
+
+# =========================================
+# FORM TOP 5 ĐANG ĐƯỢC SỬ DỤNG
+# =========================================
+var top5_entry_container: VBoxContainer
+var top5_message_label: Label
+var player_name_input: LineEdit
+var save_name_button: Button
+
+var active_game_over_panel: Panel
 var has_moved_this_turn: bool = false
 var has_swapped_this_turn = false
 var first_roll: bool = true
@@ -149,10 +179,19 @@ func _ready():
 	#board.piece_captured.connect(%CapturedPanel.add_capture)
 	%ModeLabel.text = get_mode_text()
 	
-	if not save_name_button.pressed.is_connected(_on_save_name_button_pressed):
-		save_name_button.pressed.connect(
+	var top5_buttons: Array[Button] = [
+	pve_save_name_button,
+	pvp_white_save_name_button,
+	pvp_black_save_name_button
+]
+
+	for button in top5_buttons:
+		if not button.pressed.is_connected(
 			_on_save_name_button_pressed
-		)
+		):
+			button.pressed.connect(
+				_on_save_name_button_pressed
+			)
 	
 func _on_roll_button_pressed(_player):
 	
@@ -624,29 +663,6 @@ func game_over(winner):
 	can_enter_top5 = false
 	pending_top5_score = 0
 
-	# Chỉ xét người chơi thắng trong chế độ PvE
-	if (
-		Globals.player_2_type == Globals.PLAYER_2_TYPE.AI
-		and winner == Globals.COLORS.WHITE
-	):
-
-		pending_top5_score = calculate_player_score(
-			Globals.COLORS.WHITE
-		)
-
-		can_enter_top5 = MatchHistory.is_top5_eligible(
-			pending_top5_score
-		)
-
-		if can_enter_top5:
-			print("🏆 Người chơi đủ điều kiện vào Top 5!")
-			print("Điểm ghi danh: ", pending_top5_score)
-		else:
-			print("❌ Điểm số chưa đủ điều kiện vào Top 5.")
-
-	else:
-		print("Không xét Top 5 cho ván đấu này.")
-	
 	update_game_over_scores(winner)
 	timer.stop()
 		# =========================
@@ -711,6 +727,22 @@ func game_over(winner):
 	pve_white_win.hide()
 	pve_white_lose.hide()
 
+	board.clear_highlight_cells()
+	board.ui.deselect_reserve()
+	board.ui.clear_reserve_highlights()
+
+	# Hiển thị Game Over
+	game_over_ui.show()
+	game_over_content.show()
+
+	game_over_content.modulate = Color.WHITE
+	game_over_content.scale = Vector2.ONE
+
+	pvp_white_win.hide()
+	pvp_black_win.hide()
+	pve_white_win.hide()
+	pve_white_lose.hide()
+
 	if Globals.player_2_type == Globals.PLAYER_2_TYPE.AI:
 		if winner == Globals.COLORS.WHITE:
 			pve_white_win.show()
@@ -721,13 +753,7 @@ func game_over(winner):
 			pvp_white_win.show()
 		else:
 			pvp_black_win.show()
-	# Điều chỉnh kích thước Game Over
-	var show_top5_form = (
-		Globals.player_2_type == Globals.PLAYER_2_TYPE.AI
-		and winner == Globals.COLORS.WHITE
-		and can_enter_top5
-	)
-
+	var show_top5_form = can_enter_top5
 	update_game_over_panel_size(show_top5_form)
 	game_over_animation.play("GameOverAppear")
 	get_tree().paused = true
@@ -907,7 +933,38 @@ func update_game_over_scores(winner: int) -> void:
 	print("========== GAME OVER SCORE ==========")
 	print("Điểm Trắng: ", white_score)
 	print("Điểm Đen: ", black_score)
+	
+	# Chọn form phù hợp với chế độ và người chiến thắng
+	if Globals.player_2_type == Globals.PLAYER_2_TYPE.AI:
 
+		set_active_top5_form(
+			pve_white_win,
+			pve_top5_entry_container,
+			pve_top5_message_label,
+			pve_player_name_input,
+			pve_save_name_button
+		)
+
+	elif winner == Globals.COLORS.WHITE:
+
+		set_active_top5_form(
+			pvp_white_win,
+			pvp_white_top5_entry_container,
+			pvp_white_top5_message_label,
+			pvp_white_player_name_input,
+			pvp_white_save_name_button
+		)
+
+	else:
+
+		set_active_top5_form(
+			pvp_black_win,
+			pvp_black_top5_entry_container,
+			pvp_black_top5_message_label,
+			pvp_black_player_name_input,
+			pvp_black_save_name_button
+		)
+	
 	# Reset trạng thái ghi danh
 	can_enter_top5 = false
 	top5_entry_saved = false
@@ -934,57 +991,70 @@ func update_game_over_scores(winner: int) -> void:
 	player_name_input.clear()
 
 	# Chỉ xét Top 5 khi người chơi thắng Bot
-	if (
-		Globals.player_2_type == Globals.PLAYER_2_TYPE.AI
-		and winner == Globals.COLORS.WHITE
-	):
+		# =========================================
+	# XÉT ĐIỀU KIỆN THAM GIA TOP 5
+	# =========================================
 
-		pending_top5_score = white_score
+	var top5_candidate_color: int = -1
+
+	if Globals.player_2_type == Globals.PLAYER_2_TYPE.AI:
+		# PvE: Chỉ người chơi thắng Bot mới được xét
+		if winner == Globals.COLORS.WHITE:
+			top5_candidate_color = Globals.COLORS.WHITE
+	else:
+		# PvP: Người chiến thắng được xét
+		top5_candidate_color = winner
+
+
+	if top5_candidate_color != -1:
+
+		pending_top5_score = calculate_player_score(
+			top5_candidate_color
+		)
 
 		can_enter_top5 = MatchHistory.is_top5_eligible(
 			pending_top5_score
 		)
 
 		if can_enter_top5:
+
 			top5_entry_container.show()
 
 			top5_message_label.text = (
-				"Chúc mừng! Bạn đủ điều kiện vào Top 5."
+	            "Chúc mừng! Bạn đủ điều kiện vào Top 5."
 			)
 
 			print("🏆 Đủ điều kiện ghi danh Top 5!")
+			print("Người chơi: ", top5_candidate_color)
+			print("Điểm ghi danh: ", pending_top5_score)
+
 		else:
 			print("Điểm chưa đủ điều kiện Top 5.")
-
-	print("====================================")
 
 func update_game_over_panel_size(show_top5: bool) -> void:
 
 	var target_size = Vector2(420, 300)
 
-	# Nếu hiển thị form Top 5 thì tăng kích thước
 	if show_top5:
 		target_size = Vector2(500, 460)
 
-	# Cập nhật kích thước khung Game Over
 	game_over_content.custom_minimum_size = target_size
 
-	# Giữ Game Over ở chính giữa màn hình
 	game_over_content.offset_left = -target_size.x / 2
 	game_over_content.offset_top = -target_size.y / 2
 	game_over_content.offset_right = target_size.x / 2
 	game_over_content.offset_bottom = target_size.y / 2
 
-	# Cập nhật tâm hiệu ứng Animation
 	game_over_content.pivot_offset = target_size / 2
 
-	# Cập nhật Panel thắng PvE
-	pve_white_win.custom_minimum_size = target_size
-	pve_white_win.pivot_offset = target_size / 2
+	if active_game_over_panel == null:
+		return
 
-	# Tạo khoảng đệm bên trong khung xanh
-	var main_container = pve_white_win.get_node(
-		"MainContainer"
+	active_game_over_panel.custom_minimum_size = target_size
+	active_game_over_panel.pivot_offset = target_size / 2
+
+	var main_container = active_game_over_panel.get_node(
+        "MainContainer"
 	) as VBoxContainer
 
 	if show_top5:
@@ -1090,3 +1160,17 @@ func _on_save_name_button_pressed() -> void:
 		)
 
 		push_warning("Không thể ghi danh Top 5!")
+
+func set_active_top5_form(
+	panel: Panel,
+	entry_container: VBoxContainer,
+	message_label: Label,
+	name_input: LineEdit,
+	save_button: Button
+) -> void:
+
+	active_game_over_panel = panel
+	top5_entry_container = entry_container
+	top5_message_label = message_label
+	player_name_input = name_input
+	save_name_button = save_button
