@@ -105,6 +105,16 @@ var has_swapped_this_turn = false
 var first_roll: bool = true
 var timer_max_time = 0
 var current_player: Globals.COLORS = Globals.COLORS.WHITE
+
+# Giới hạn lượt chơi
+const MAX_TURNS_PER_PLAYER: int = 1
+
+# Số lượt hoàn thành của từng bên
+var completed_turns = {
+	Globals.COLORS.WHITE: 0,
+	Globals.COLORS.BLACK: 0
+}
+
 var phase = Globals.PHASE.MOVEMENT
 var movement_phase_finished: bool = false
 var game_ended = false
@@ -140,6 +150,8 @@ var move_scores = {
 	Globals.COLORS.WHITE: 0,
 	Globals.COLORS.BLACK: 0
 }
+
+
 
 var game_winner: int = -1
 
@@ -219,8 +231,10 @@ func _on_roll_button_pressed(_player):
 	
 	if dice.is_rolling:
 		return
+		
+	var _rolling_player: int = current_player
 	timer.stop()
-	var result = await dice.roll(dice_result)
+	var _result = await dice.roll(dice_result)
 	hide_status_notification(_player)
 	update_movement_points_ui(Globals.COLORS.BLACK if _player == Globals.COLORS.WHITE else Globals.COLORS.WHITE)
 	
@@ -243,6 +257,8 @@ func _on_roll_button_pressed(_player):
 				print("🤖 Bot nhận điểm và sẽ di chuyển.")
 				start_bot_turn()
 	else:
+		if register_completed_turn(_rolling_player):
+			return
 		switch_player()
 		phase = Globals.PHASE.MOVEMENT
 		update_time_status()
@@ -263,6 +279,63 @@ func start_turn():
 	has_moved_this_turn = false
 	has_swapped_this_turn = false
 	board.reset_piece_directions()
+
+func register_completed_turn(player_color: int) -> bool:
+
+	if game_ended:
+		return true
+
+	completed_turns[player_color] += 1
+
+	var player_name = (
+        "WHITE"
+		if player_color == Globals.COLORS.WHITE
+		else "BLACK"
+	)
+
+	print(
+		"✅ ", player_name,
+		" hoàn thành lượt: ",
+		completed_turns[player_color],
+		"/", MAX_TURNS_PER_PLAYER
+	)
+
+	# Chỉ kết thúc khi cả hai bên đều đạt giới hạn.
+	if (
+		completed_turns[Globals.COLORS.WHITE] >= MAX_TURNS_PER_PLAYER
+		and
+		completed_turns[Globals.COLORS.BLACK] >= MAX_TURNS_PER_PLAYER
+	):
+
+		var white_score = calculate_match_score(
+			Globals.COLORS.WHITE
+		)
+
+		var black_score = calculate_match_score(
+			Globals.COLORS.BLACK
+		)
+
+		print("========== FINAL MATCH SCORE ==========")
+		print("WHITE: ", white_score)
+		print("BLACK: ", black_score)
+
+		var winner: int = -1
+		if white_score > black_score:
+			winner = Globals.COLORS.WHITE
+		elif black_score > white_score:
+			winner = Globals.COLORS.BLACK
+		else:
+			winner = -1
+
+		print("========== MATCH RESULT ==========")
+		print("WHITE SCORE: ", white_score)
+		print("BLACK SCORE: ", black_score)
+		print("WINNER: ", winner)
+
+		game_over(winner)
+		return true
+
+	return false
 
 func switch_player():
 	if current_player == Globals.COLORS.WHITE:
@@ -515,8 +588,11 @@ func _on_timer_finished():
 		print("⏰ ROLL đã hết thời gian!")
 		print("Người chơi hết thời gian: ", current_player)
 		
-		var result = await dice.roll(dice_result)
-		
+		var _completed_player: int = current_player
+		var _result = await dice.roll(dice_result)
+		if game_ended:
+			return
+		register_completed_turn(_completed_player)
 		var next_player = Globals.COLORS.WHITE if current_player == Globals.COLORS.BLACK else Globals.COLORS.BLACK
 		update_movement_points_ui(next_player)
 		
@@ -644,9 +720,12 @@ func finish_bot_turn():
 	
 	print("🤖 Bot đang tung xúc xắc...")
 	
+	var _bot_color: int = current_player
 	timer.stop()
 	var result = await dice.roll(dice_result)
-	
+	if game_ended or current_player != _bot_color:
+		return
+	register_completed_turn(_bot_color)
 	update_movement_points_ui(Globals.COLORS.WHITE)
 	
 	print("🤖 Bot tung được: ", result)
@@ -680,6 +759,21 @@ func game_over(winner):
 	pending_top5_score = 0
 
 	update_game_over_scores(winner)
+	# Chỉ đổi màu panel khi hòa.
+	if winner == -1:
+		apply_draw_panel_style()
+	# Lưu điểm cuối cùng của cả hai bên.
+	var final_white_score: int = calculate_player_score(
+		Globals.COLORS.WHITE
+	)
+
+	var final_black_score: int = calculate_player_score(
+		Globals.COLORS.BLACK
+	)
+
+	print("========== SAVE MATCH SCORE ==========")
+	print("WHITE SCORE: ", final_white_score)
+	print("BLACK SCORE: ", final_black_score)
 	timer.stop()
 		# =========================
 	# LƯU LỊCH SỬ VÁN ĐẤU
@@ -688,13 +782,19 @@ func game_over(winner):
 	var game_mode = "PvP" if Globals.player_2_type == Globals.PLAYER_2_TYPE.HUMAN else "PvE"
 
 	var difficulty = null
+	var _winner_result = "DRAW"
 
+	if winner == Globals.COLORS.WHITE:
+		_winner_result = "WHITE"
+
+	elif winner == Globals.COLORS.BLACK:
+		_winner_result = "BLACK"
 	if game_mode == "PvE":
 		var difficulty_names = ["Dễ", "Trung bình", "Khó", "Insane", "Extreme"]
 
 		if Globals.ai_difficulty >= 0 and Globals.ai_difficulty < difficulty_names.size():
 			difficulty = difficulty_names[Globals.ai_difficulty]
-
+	
 	var match_data = {
 		"match_id": MatchHistory.load_match_history().size() + 1,
 		"date": Time.get_datetime_string_from_system(),
@@ -702,9 +802,11 @@ func game_over(winner):
 		"difficulty": difficulty,
 		"white_player": "Người chơi 1" if game_mode == "PvP" else "Người chơi",
 		"black_player": "Người chơi 2" if game_mode == "PvP" else "Bot",
-		"winner": "WHITE" if winner == Globals.COLORS.WHITE else "BLACK",
+		"winner": _winner_result,
 		"white_errors": timeout_errors[Globals.COLORS.WHITE],
-		"black_errors": timeout_errors[Globals.COLORS.BLACK]
+		"black_errors": timeout_errors[Globals.COLORS.BLACK],
+		"white_score": final_white_score,
+		"black_score": final_black_score
 	}
 
 	if MatchHistory.save_match(match_data):
@@ -760,15 +862,21 @@ func game_over(winner):
 	pve_white_lose.hide()
 
 	if Globals.player_2_type == Globals.PLAYER_2_TYPE.AI:
-		if winner == Globals.COLORS.WHITE:
-			pve_white_win.show()
-		else:
+		if winner == Globals.COLORS.BLACK:
 			pve_white_lose.show()
-	else:
-		if winner == Globals.COLORS.WHITE:
-			pvp_white_win.show()
 		else:
+			pve_white_win.show()
+			if winner == -1:
+				apply_draw_panel_style()
+				pve_white_winner_label.text = get_draw_result_text()
+	else:
+		if winner == Globals.COLORS.BLACK:
 			pvp_black_win.show()
+		else:
+			pvp_white_win.show()
+			if winner == -1:
+				apply_draw_panel_style()
+				pvp_white_winner_label.text = get_draw_result_text()
 	var show_top5_form = can_enter_top5
 	update_game_over_panel_size(show_top5_form)
 	game_over_animation.play("GameOverAppear")
@@ -832,18 +940,9 @@ func add_move_score(
 	move_distance: int
 ) -> void:
 
-	# Không cộng điểm cho Bot trong chế độ PvE
-	if (
-		Globals.player_2_type == Globals.PLAYER_2_TYPE.AI
-		and piece_color == Globals.COLORS.BLACK
-	):
-		return
-
 	if move_distance <= 0:
 		return
-
 	var points = get_move_points(move_distance)
-
 	move_scores[piece_color] += points
 
 	print(
@@ -851,7 +950,7 @@ func add_move_score(
 		piece_color,
 		" nhận được ",
 		points,
-		" điểm di chuyển"
+        " điểm di chuyển"
 	)
 
 	update_score_ui()
@@ -861,26 +960,15 @@ func _on_board_piece_captured(
 	piece_type: int
 ) -> void:
 
-	# Xác định bên thực hiện bắt quân
 	var scorer_color = (
 		Globals.COLORS.WHITE
 		if captured_color == Globals.COLORS.BLACK
 		else Globals.COLORS.BLACK
 	)
 
-	# Không tính điểm cho Bot trong chế độ PvE
-	if (
-		Globals.player_2_type == Globals.PLAYER_2_TYPE.AI
-		and scorer_color == Globals.COLORS.BLACK
-	):
-		return
-
 	var points = get_capture_points(piece_type)
-
 	capture_scores[scorer_color] += points
-
-	print("Người bắt quân nhận được: ", points, " điểm")
-
+	print("Bên bắt quân nhận được: ", points, " điểm")
 	update_score_ui()
 
 func _on_board_piece_moved(
@@ -888,13 +976,6 @@ func _on_board_piece_moved(
 	from_cell: Vector2i,
 	to_cell: Vector2i
 ) -> void:
-
-	# Không tính điểm cho Bot trong chế độ PvE
-	if (
-		Globals.player_2_type == Globals.PLAYER_2_TYPE.AI
-		and piece_color == Globals.COLORS.BLACK
-	):
-		return
 
 	var move_distance = maxi(
 		absi(to_cell.x - from_cell.x),
@@ -911,22 +992,24 @@ func _on_board_piece_moved(
 
 func calculate_player_score(player_color: int) -> int:
 
-	# Không tính điểm cho Bot
-	if (
-		Globals.player_2_type == Globals.PLAYER_2_TYPE.AI
-		and player_color == Globals.COLORS.BLACK
-	):
-		return 0
-
 	var score = (
 		capture_scores[player_color]
 		+ move_scores[player_color]
 		- timeout_errors[player_color] * SCORE_ERROR_PENALTY
 	)
 
-	# Chỉ cộng thưởng khi ván đấu đã kết thúc
 	if game_ended and player_color == game_winner:
 		score += SCORE_WIN_BONUS
+
+	return maxi(0, score)
+
+func calculate_match_score(player_color: int) -> int:
+
+	var score = (
+		capture_scores[player_color]
+		+ move_scores[player_color]
+		- timeout_errors[player_color] * SCORE_ERROR_PENALTY
+	)
 
 	return maxi(0, score)
 
@@ -961,6 +1044,11 @@ func update_game_over_scores(winner: int) -> void:
 	print("========== GAME OVER SCORE ==========")
 	print("Điểm Trắng: ", white_score)
 	print("Điểm Đen: ", black_score)
+	
+	# Ẩn biểu mẫu Top 5 trên TẤT CẢ các panel trước.
+	pve_top5_entry_container.hide()
+	pvp_white_top5_entry_container.hide()
+	pvp_black_top5_entry_container.hide()
 	
 	# Chọn form phù hợp với chế độ và người chiến thắng
 	if Globals.player_2_type == Globals.PLAYER_2_TYPE.AI:
@@ -1029,11 +1117,18 @@ func update_game_over_scores(winner: int) -> void:
 		# PvE: Chỉ người chơi thắng Bot mới được xét
 		if winner == Globals.COLORS.WHITE:
 			top5_candidate_color = Globals.COLORS.WHITE
+		else:
+			can_enter_top5 = false
+			top5_entry_container.hide()
+			print("Không xét Top 5: trận đấu hòa hoặc Bot thắng.")
 	else:
-		# PvP: Người chiến thắng được xét
-		top5_candidate_color = winner
-
-
+		 # PvP: Chỉ hai người chơi thật được xét Top 5.
+		if winner == Globals.COLORS.WHITE or winner == Globals.COLORS.BLACK:
+			top5_candidate_color = winner
+		else:
+			can_enter_top5 = false
+			top5_entry_container.hide()
+			print("Không xét Top 5: trận đấu hòa hoặc Bot thắng.")
 	if top5_candidate_color != -1:
 
 		pending_top5_score = calculate_player_score(
@@ -1045,20 +1140,13 @@ func update_game_over_scores(winner: int) -> void:
 		)
 
 		if can_enter_top5:
-
 			top5_entry_container.show()
-
-			top5_message_label.text = (
-				tr("TOP5_READY")
-			)
-
-			print("🏆 Đủ điều kiện ghi danh Top 5!")
-			print("Người chơi: ", top5_candidate_color)
-			print("Điểm ghi danh: ", pending_top5_score)
-
+			top5_message_label.text = tr("TOP5_READY")
 		else:
 			top5_entry_container.hide()
-			print("Điểm chưa đủ điều kiện Top 5.")
+	else:
+		# Bot thắng hoặc không có người chơi đủ điều kiện.
+		top5_entry_container.hide()
 
 func update_game_over_panel_size(show_top5: bool) -> void:
 
@@ -1294,3 +1382,40 @@ func _notification(what: int) -> void:
 		if is_node_ready():
 			update_gameplay_ui_texts()
 			update_game_over_ui_texts()
+
+func get_draw_result_text() -> String:
+
+	var locale = TranslationServer.get_locale().to_lower()
+
+	if locale.begins_with("vi"):
+		return "HÒA"
+
+	return "DRAW"
+
+func apply_draw_panel_style() -> void:
+
+	var draw_panel: Panel
+
+	# Xác định chính xác panel đang hiển thị kết quả hòa.
+	if Globals.player_2_type == Globals.PLAYER_2_TYPE.AI:
+		draw_panel = pve_white_win
+	else:
+		draw_panel = pvp_white_win
+
+	var original_style = (
+		draw_panel.get_theme_stylebox("panel")
+		as StyleBoxFlat
+	)
+
+	if original_style == null:
+		return
+
+	var draw_style = original_style.duplicate() as StyleBoxFlat
+
+	draw_style.bg_color = Color("#D6A62C")
+	draw_style.border_color = Color("#FFE08A")
+
+	draw_panel.add_theme_stylebox_override(
+		"panel",
+		draw_style
+	)

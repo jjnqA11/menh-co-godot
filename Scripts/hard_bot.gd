@@ -42,7 +42,6 @@ func setup(game, board) -> void:
 	board_handle = board
 	hard_turn_count = 0
 	calculator = HARD_BOT_CALCULATOR.new()
-	print("[Hard] Calculator da khoi tao.")
 
 # Tao ban sao trang thai ban co duoi dang du lieu thuần.
 # Khong truyen tham chieu Node sang Calculator hoac Worker Thread.

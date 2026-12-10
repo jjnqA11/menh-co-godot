@@ -502,8 +502,17 @@ func create_match_card(item: Dictionary, index: int):
 	content.add_child(players_label)
 
 	# Kết quả trận đấu
-	var winner_key = "WHITE_WINS" if item.get("winner") == "WHITE" else "BLACK_WINS"
-	var winner = tr(winner_key)
+	var winner_side = str(item.get("winner", ""))
+
+	var winner = ""
+
+	match winner_side:
+		"WHITE":
+			winner = tr("WHITE_WINS")
+		"BLACK":
+			winner = tr("BLACK_WINS")
+		"DRAW":
+			winner = "HÒA" if _is_vietnamese() else "DRAW"
 
 	var difficulty = get_difficulty_text(item.get("difficulty"))
 
@@ -512,12 +521,57 @@ func create_match_card(item: Dictionary, index: int):
 		winner,
 		difficulty
 	]
+	var result_color = Color("#cbd5e1")
+
+	if winner_side == "WHITE":
+		result_color = Color("#8fe0b0")
+
+	elif winner_side == "BLACK":
+		result_color = Color("#ffb2a8")
+
 	result_label.add_theme_color_override(
 		"font_color",
-		Color("#8fe0b0") if item.get("winner") == "WHITE" else Color("#ffb2a8")
+		result_color
 	)
 	content.add_child(result_label)
+	# =========================================
+	# ĐIỂM SỐ HAI BÊN
+	# =========================================
 
+	var white_score = int(item.get("white_score", -1))
+	var black_score = int(item.get("black_score", -1))
+
+	var score_label = Label.new()
+
+	if white_score >= 0 and black_score >= 0:
+
+		if _is_vietnamese():
+			score_label.text = "Điểm: Trắng %d - %d Đen" % [
+				white_score,
+				black_score
+			]
+		else:
+			score_label.text = "Score: White %d - %d Black" % [
+				white_score,
+				black_score
+			]
+
+	else:
+
+		score_label.text = (
+	        "Điểm: Chưa lưu"
+			if _is_vietnamese()
+			else "Score: Not recorded"
+		)
+
+	score_label.add_theme_font_size_override("font_size", 14)
+
+	score_label.add_theme_color_override(
+		"font_color",
+		Color("#8fc7ff")
+	)
+
+	content.add_child(score_label)
 	# Số lỗi của hai người chơi
 	var error_label = Label.new()
 	error_label.text = tr("ERRORS_LINE") % [

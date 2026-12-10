@@ -23,7 +23,9 @@ INSERT INTO matches (
     black_player,
     winner,
     white_errors,
-    black_errors
+    black_errors,
+    white_score,
+    black_score
 )
 VALUES (
     :match_id,
@@ -34,7 +36,9 @@ VALUES (
     :black_player,
     :winner,
     :white_errors,
-    :black_errors
+    :black_errors,
+    :white_score,
+    :black_score
 );
 """
 
@@ -69,7 +73,9 @@ func initialize_database() -> void:
         black_player TEXT NOT NULL,
         winner TEXT NOT NULL,
         white_errors INTEGER NOT NULL DEFAULT 0,
-        black_errors INTEGER NOT NULL DEFAULT 0
+        black_errors INTEGER NOT NULL DEFAULT 0,
+		white_score INTEGER NOT NULL DEFAULT -1,
+		black_score INTEGER NOT NULL DEFAULT -1
     );
 	"""
 
@@ -78,7 +84,11 @@ func initialize_database() -> void:
 		db.close_db()
 		db = null
 		return
-
+		
+	if not ensure_match_score_columns():
+		db.close_db()
+		db = null
+		return
 # Bật hỗ trợ khóa ngoại
 	if not db.query("PRAGMA foreign_keys = ON;"):
 		push_error("Không thể bật khóa ngoại: " + db.error_message)
@@ -282,7 +292,7 @@ func insert_match_record(
 
 	var winner = str(match_data.get("winner", ""))
 
-	if winner not in ["WHITE", "BLACK"]:
+	if winner not in ["WHITE", "BLACK", "DRAW"]:
 		push_error("Bên chiến thắng không hợp lệ!")
 		return false
 
@@ -300,7 +310,9 @@ func insert_match_record(
 		),
 		"winner": winner,
 		"white_errors": int(match_data.get("white_errors", 0)),
-		"black_errors": int(match_data.get("black_errors", 0))
+		"black_errors": int(match_data.get("black_errors", 0)),
+		"white_score": int(match_data.get("white_score", -1)),
+		"black_score": int(match_data.get("black_score", -1))
 	}
 
 	return db.query_with_named_bindings(
@@ -412,7 +424,9 @@ func load_match_history() -> Array:
         black_player,
         winner,
         white_errors,
-        black_errors
+        black_errors,
+		white_score,
+		black_score
     FROM matches
     ORDER BY match_id ASC;
 	"""
@@ -437,7 +451,9 @@ func load_match_history() -> Array:
 			"black_player": str(row.get(&"black_player", "")),
 			"winner": str(row.get(&"winner", "")),
 			"white_errors": int(row.get(&"white_errors", 0)),
-			"black_errors": int(row.get(&"black_errors", 0))
+			"black_errors": int(row.get(&"black_errors", 0)),
+			"white_score": int(row.get(&"white_score", -1)),
+			"black_score": int(row.get(&"black_score", -1))
 		}
 
 		matches.append(match_data)
@@ -776,6 +792,42 @@ func clear_top5_test_data() -> bool:
 	"""
 
 	return db.query(sql)
+
+func ensure_match_score_columns() -> bool:
+
+	if not db.query("PRAGMA table_info(matches);"):
+		push_error("Không thể kiểm tra cấu trúc bảng matches!")
+		return false
+
+	var columns: Dictionary = {}
+
+	for column in db.query_result:
+		var column_name = str(column.get(&"name", ""))
+		columns[column_name] = true
+
+	# Bổ sung cột điểm Trắng nếu chưa tồn tại.
+	if not columns.has("white_score"):
+
+		if not db.query("""
+            ALTER TABLE matches
+            ADD COLUMN white_score INTEGER NOT NULL DEFAULT -1;
+		"""):
+			push_error("Không thể thêm cột white_score!")
+			return false
+
+	# Bổ sung cột điểm Đen nếu chưa tồn tại.
+	if not columns.has("black_score"):
+
+		if not db.query("""
+            ALTER TABLE matches
+            ADD COLUMN black_score INTEGER NOT NULL DEFAULT -1;
+		"""):
+			push_error("Không thể thêm cột black_score!")
+			return false
+
+	print("✅ Các cột điểm trận đấu đã sẵn sàng!")
+
+	return true
 
 # =========================================
 # ĐÓNG DATABASE KHI THOÁT GAME
